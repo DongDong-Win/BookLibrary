@@ -1,6 +1,7 @@
 <template>
   <div class="admin-home">
     <el-container style="height: 100vh;">
+      <!-- 侧边栏开始 -->
       <el-aside width="200px" style="background-color: #304156">
         <div class="logo">管理后台</div>
         <el-menu
@@ -33,9 +34,13 @@
           </el-menu-item>
         </el-menu>
       </el-aside>
-      
+      <!-- 侧边栏结束 -->
+
+       <!-- 主栏开始 -->
       <el-container>
-<el-header class="header">
+        <!-- 头部开始 （获取标题信息和登录用户信息） -->
+        <el-header class="header">
+          <!-- 左侧面包屑导航 -->
           <div class="header-left">
             <div class="breadcrumb">
               <el-breadcrumb separator="/">
@@ -44,6 +49,7 @@
               </el-breadcrumb>
             </div>
           </div>
+          <!-- 右侧用户信息 -->
           <div class="header-right">
             <el-dropdown @command="handleCommand" class="user-dropdown">
               <div class="user-info">
@@ -67,11 +73,13 @@
             </el-dropdown>
           </div>
         </el-header>
-        
+        <!-- 头部结束 -->
+         <!-- 主内容区开始 -->
         <el-main class="main-content">
-          <!-- Dashboard -->
+          <!-- 数据概览开始 -->
           <div v-if="activeMenu === 'dashboard'" class="management-section">
             <div class="card">
+              <!-- 标题和刷新按钮 -->
               <div class="card-header">
                 <h3>系统概览</h3>
                 <el-button type="primary" size="small" @click="refreshDashboard">
@@ -79,7 +87,9 @@
                   刷新数据
                 </el-button>
               </div>
+              <!-- 内容展示 -->
               <div class="card-body">
+                <!-- 统计数据部分 -->
                 <div class="stats-grid">
                   <div class="stat-card">
                     <div class="stat-icon book-icon">
@@ -127,7 +137,7 @@
                     </div>
                   </div>
                 </div>
-                
+                <!-- 图表部分 -->
                 <div class="chart-section">
                   <div class="chart-card">
                     <h4>图书分类统计</h4>
@@ -141,10 +151,11 @@
               </div>
             </div>
           </div>
-
-          <!-- Book Management -->
+          <!-- 数据概览结束 -->
+          <!-- 图书管理开始 -->
           <div v-if="activeMenu === 'books'" class="management-section">
             <div class="card">
+              <!-- 标题和操作按钮 -->
               <div class="card-header">
                 <h3>图书管理</h3>
                 <div class="card-actions">
@@ -163,15 +174,25 @@
                   </el-button>
                   <el-button 
                     type="success" 
-                    @click="exportBooks"
+                    @click="importBooks"
                     class="action-btn"
                   >
                     <el-icon><Download /></el-icon>
+                    导入数据
+                  </el-button>
+                  <el-button 
+                    type="info" 
+                    @click="exportBooks"
+                    class="action-btn"
+                  >
+                    <el-icon><Upload /></el-icon>
                     导出数据
                   </el-button>
+                  
                   <el-input v-model="bookSearch" placeholder="搜索图书" class="search-input" @keyup.enter="debouncedFetchBooks" @input="debouncedFetchBooks" />
                 </div>
               </div>
+              <!-- 内容展示 -->
               <div class="card-body">
                 <el-table 
                   :data="bookList" 
@@ -226,10 +247,11 @@
               </div>
             </div>
           </div>
-
-          <!-- User Management -->
+          <!-- 图书管理结束 -->
+          <!-- 用户管理开始-->
           <div v-if="activeMenu === 'users'" class="management-section">
             <div class="card">
+              <!-- 标题和操作按钮 -->
               <div class="card-header">
                 <h3>用户管理</h3>
                 <div class="card-actions">
@@ -258,6 +280,7 @@
                   <el-input v-model="userSearch" placeholder="搜索用户" class="search-input" @keyup.enter="debouncedFetchUsers" @input="debouncedFetchUsers" />
                 </div>
               </div>
+              <!-- 内容展示 -->
               <div class="card-body">
                 <el-table :data="userList" border class="modern-table" style="width: 100%">
                   <el-table-column prop="id" label="ID" width="60" />
@@ -301,8 +324,8 @@
               </div>
             </div>
           </div>
-
-          <!-- Borrow Records -->
+          <!-- 用户管理结束 -->
+          <!-- 借阅记录管理开始 -->
           <div v-if="activeMenu === 'records'" class="management-section">
             <div class="card">
               <div class="card-header">
@@ -392,7 +415,8 @@
               </div>
             </div>
           </div>
-          <!-- System Settings -->
+          <!-- 借阅记录管理结束 -->
+          <!-- 系统设置开始 -->
           <div v-if="activeMenu === 'settings'" class="management-section">
             <div class="card">
               <div class="card-header">
@@ -552,11 +576,14 @@
               </div>
             </div>
           </div>
+          <!-- 系统设置结束 -->
         </el-main>
+        <!-- 主内容区结束 -->
       </el-container>
+      <!-- 主栏结束 -->
     </el-container>
 
-    <!-- Book Edit Dialog -->
+    <!-- 书籍编辑弹窗 -->
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑图书' : '新增图书'">
       <el-form :model="bookForm" label-width="80px">
         <el-form-item label="书名">
@@ -893,14 +920,23 @@ const fetchDashboardData = async () => {
       count
     }));
     
-    // 简单的借阅趋势（使用当前月份）
-    const borrowTrend = Array.from({ length: 7 }, (_, i) => {
-      const month = i + 1;
-      return {
-        month: `${month}月`,
-        count: Math.floor(Math.random() * 100) + 250
-      };
-    });
+    // 借阅趋势：统计最近7天（每日借阅量）
+    const borrowTrend = (() => {
+      const days = 7
+      const now = new Date()
+      const trend: Array<{ date: string; count: number }> = []
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(now)
+        d.setDate(now.getDate() - i)
+        const label = `${d.getMonth() + 1}月${d.getDate()}日`
+        const count = borrowRes.data.filter((item: any) => {
+          const bt = new Date(item.borrowTime)
+          return bt.getFullYear() === d.getFullYear() && bt.getMonth() === d.getMonth() && bt.getDate() === d.getDate()
+        }).length
+        trend.push({ date: label, count })
+      }
+      return trend
+    })()
     
     // 打印计算结果
     console.log('Total Books:', totalBooks);
@@ -1003,11 +1039,11 @@ const initCharts = () => {
         bottom: '3%',
         containLabel: true
       },
-      xAxis: {
-        type: 'category',
-        boundaryGap: false,
-        data: dashboardData.value.borrowTrend.map(item => item.month)
-      },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: dashboardData.value.borrowTrend.map(item => item.date)
+        },
       yAxis: {
         type: 'value'
       },
@@ -1338,7 +1374,19 @@ const exportBooks = async () => {
     ElMessage.error('导出失败')
   }
 }
-
+const importBooks = async (file: File) => {
+  const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.type === 'application/vnd.ms-excel'
+  if (!isExcel) {
+    ElMessage.error('只能上传Excel文件')
+    return false
+  }
+  const isLt2M = file.size / 1024 / 1024 < 2
+  if (!isLt2M) {
+    ElMessage.error('文件大小不能超过2MB')
+    return false
+  }
+  return true
+}
 // User Logic
 const fetchUsers = async () => {
   try {
