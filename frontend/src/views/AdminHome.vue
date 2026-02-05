@@ -734,11 +734,11 @@ const getPageTitle = computed(() => {
 })
 
 // 工具函数：防抖
-const debounce = (func: Function, wait: number) => {
+function debounce(func: Function, wait: number) {
   let timeout: ReturnType<typeof setTimeout>
   return function(...args: any[]) {
     clearTimeout(timeout)
-    timeout = setTimeout(() => func.apply(this, args), wait)
+    timeout = setTimeout(() => func(...args), wait)
   }
 }
 
@@ -1388,12 +1388,18 @@ const importBooks = async (file: File) => {
   return true
 }
 // User Logic
+// 防抖处理的搜索函数
+let debouncedFetchUsers: any
+
 const fetchUsers = async () => {
   try {
     const res: any = await request.get('/users', {
       params: {
         page: 1,
-        size: 100
+        size: 100,
+        role: userRoleFilter.value,
+        status: userStatusFilter.value,
+        keyword: userSearch.value
       }
     })
     console.log('Fetch Users Response:', res);
@@ -1406,8 +1412,8 @@ const fetchUsers = async () => {
   }
 }
 
-// 防抖处理的搜索函数
-const debouncedFetchUsers = debounce(fetchUsers, 300)
+// 初始化防抖函数
+debouncedFetchUsers = debounce(fetchUsers, 300)
 
 const importUsers = () => {
   ElMessageBox.alert(
@@ -1557,14 +1563,41 @@ const saveUser = async () => {
 }
 
 // Record Logic
+// 防抖处理的搜索函数
+let debouncedFetchRecords: any
+
 const fetchRecords = async () => {
-  const res: any = await request.get('/borrow/all')
-  recordList.value = res.data
-  recordTotal.value = res.data.length
+  try {
+    const params: any = {}
+    
+    if (recordStatusFilter.value) {
+      if (recordStatusFilter.value === 'overdue') {
+        params.overdue = true
+      } else {
+        params.status = recordStatusFilter.value
+      }
+    }
+    
+    if (recordSearch.value) {
+      params.keyword = recordSearch.value
+    }
+    
+    if (recordDateRange.value && recordDateRange.value.length === 2) {
+      params.startDate = recordDateRange.value[0]
+      params.endDate = recordDateRange.value[1]
+    }
+    
+    const res: any = await request.get('/borrow/all', { params })
+    recordList.value = res.data
+    recordTotal.value = res.data.length
+  } catch (error) {
+    console.error('获取借阅记录失败:', error)
+    ElMessage.error('获取借阅记录失败')
+  }
 }
 
-// 防抖处理的搜索函数
-const debouncedFetchRecords = debounce(fetchRecords, 300)
+// 初始化防抖函数
+debouncedFetchRecords = debounce(fetchRecords, 300)
 
 const forceReturn = async (record: any) => {
   ElMessageBox.confirm('确定强制归还该图书吗?', '提示').then(async () => {
@@ -1576,14 +1609,20 @@ const forceReturn = async (record: any) => {
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return ''
-  const date = new Date(dateStr)
-  return date.toLocaleString('zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  try {
+    const date = new Date(dateStr)
+    if (isNaN(date.getTime())) return dateStr
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  } catch (error) {
+    console.error('日期格式化错误:', error)
+    return dateStr
+  }
 }
 
 // Record statistics computed properties

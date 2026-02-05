@@ -18,8 +18,25 @@ public class UserController {
 
     @GetMapping
     public Result<IPage<User>> list(@RequestParam(defaultValue = "1") Integer page,
-                                    @RequestParam(defaultValue = "10") Integer size) {
-        return Result.success(userMapper.selectPage(new Page<>(page, size), new QueryWrapper<User>().orderByDesc("create_time")));
+                                    @RequestParam(defaultValue = "10") Integer size,
+                                    @RequestParam(required = false) String role,
+                                    @RequestParam(required = false) Integer status,
+                                    @RequestParam(required = false) String keyword) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<User>().orderByDesc("create_time");
+        
+        if (role != null && !role.isEmpty()) {
+            queryWrapper.eq("role", role);
+        }
+        
+        if (status != null) {
+            queryWrapper.eq("status", status);
+        }
+        
+        if (keyword != null && !keyword.isEmpty()) {
+            queryWrapper.like("username", keyword).or().like("phone", keyword).or().like("email", keyword);
+        }
+        
+        return Result.success(userMapper.selectPage(new Page<>(page, size), queryWrapper));
     }
 
     @PostMapping

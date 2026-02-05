@@ -103,7 +103,12 @@ public class BorrowController {
 
     // 所有借阅记录 (管理员)
     @GetMapping("/all")
-    public Result<List<Map<String, Object>>> allRecords() {
-        return Result.success(borrowRecordMapper.selectAllRecords());
+    public Result<List<Map<String, Object>>> allRecords(
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) Boolean overdue) {
+        return Result.success(borrowRecordMapper.selectAllRecords(status, keyword, startDate, endDate, overdue));
     }
 }
