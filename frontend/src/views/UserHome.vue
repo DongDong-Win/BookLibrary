@@ -1,5 +1,7 @@
 <template>
   <div class="app-container">
+    <!-- 回到顶部 -->
+    <el-backtop :right="50" :bottom="50" />
     <!-- 顶部导航栏 -->
     <header class="nav-header">
       <div class="nav-content">
@@ -11,6 +13,7 @@
 
         <!-- 右侧登录按钮 -->
         <div class="user-actions">
+          <!-- 已登录状态 -->
           <template v-if="userStore.isLoggedIn">
             <el-dropdown trigger="click" @command="handleUserCommand">
               <div class="user-profile-trigger">
@@ -22,12 +25,15 @@
               </div>
               <template #dropdown>
                 <el-dropdown-menu class="custom-dropdown">
+                  <!-- 个人中心 -->
                   <el-dropdown-item command="profile">
                     <el-icon><User /></el-icon>个人中心
                   </el-dropdown-item>
+                  <!-- 账号设置 -->
                   <el-dropdown-item command="settings">
                     <el-icon><Setting /></el-icon>账号设置
                   </el-dropdown-item>
+                  <!-- 退出登录 -->
                   <el-dropdown-item divided command="logout">
                     <el-icon><SwitchButton /></el-icon>退出登录
                   </el-dropdown-item>
@@ -35,6 +41,7 @@
               </template>
             </el-dropdown>
           </template>
+          <!-- 未登录状态 -->
           <template v-else>
             <div class="guest-actions">
               <button class="login-btn" @click="router.push('/login')">
@@ -50,26 +57,40 @@
       <main class="main-body">
         <!-- Banner轮播图 -->
         <div class="banner-section">
-           <el-carousel height="200px" :interval="3000" arrow="hover" indicator-position="outside">
-      <!-- 方式1：使用网络图片（推荐，无需额外配置） -->
-      <el-carousel-item v-for="(img, index) in bannerImages" :key="index">
-        <img 
-          :src="img.url" 
-          alt="图书馆Banner" 
-          class="banner-img"
-          @error="handleImgError($event)"  <!-- 图片加载失败兜底 -->
-        >
-      </el-carousel-item>
+          <el-carousel :interval="4000" type="card" height="200px">
+            <el-carousel-item v-for="item in 6" :key="item">
+              <h3 text="2xl" justify="center">{{ item }}</h3>
+            </el-carousel-item>
           </el-carousel>
         </div>
         
         <!-- 导航标签页 -->
         <div class="nav-tabs-section">
           <div class="nav-tabs-container">
-            <div class="nav-tab" @click="router.push('/notice')">入馆须知</div>
-            <div class="nav-tab">便民指引</div>
-            <div class="nav-tab">公告</div>
-            <div class="nav-tab">ai导航</div>
+            <div class="nav-tab" @click="router.push({
+              path:'/layout/notice',
+              query:{
+                tab:'入馆须知'
+              }
+            })">入馆须知</div>
+            <div class="nav-tab" @click="router.push({
+              path:'/layout/guide',
+              query:{
+                tab:'便民指引'
+              }
+            })">便民指引</div>
+            <div class="nav-tab" @click="router.push({
+              path:'/layout/Announcement',
+              query:{
+                tab:'公告'
+              }
+            })">公告</div>
+            <div class="nav-tab" @click="router.push({
+              path:'/layout/ai-nav',
+              query:{
+                tab:'AI导航'
+              }
+            })">AI导航</div>
           </div>
         </div>
         
@@ -90,41 +111,9 @@
             </button>
           </div>
         </div>
-        
-        <!-- 图书详情弹窗 -->
-        <el-dialog v-model="showBookDetail" :title="selectedBook?.title" width="500px" class="book-detail-dialog">
-          <div v-if="selectedBook" class="book-detail-content">
-            <div class="detail-header">
-              <div class="detail-cover" :style="{ background: getCoverGradient(selectedBook.id) }">
-                <span class="detail-cover-text">{{ selectedBook.title.charAt(0) }}</span>
-              </div>
-              <div class="detail-info">
-                <h3 class="detail-title">{{ selectedBook.title }}</h3>
-                <p class="detail-meta">
-                  <span class="meta-item"><el-icon><User /></el-icon>{{ selectedBook.author }}</span>
-                  <span class="meta-item"><el-icon><OfficeBuilding /></el-icon>{{ selectedBook.publisher }}</span>
-                  <span class="meta-item"><el-icon><Collection /></el-icon>{{ selectedBook.category }}</span>
-                </p>
-                <div class="detail-status" :class="{ 'status-available': selectedBook.inventory > 0, 'status-empty': selectedBook.inventory <= 0 }">
-                  {{ selectedBook.inventory > 0 ? '可借阅' : '已借完' }}
-                </div>
-              </div>
-            </div>
-            <div class="detail-description" v-if="selectedBook.description">
-              <h4><el-icon><Document /></el-icon>书籍简介</h4>
-              <p>{{ selectedBook.description }}</p>
-            </div>
-          </div>
-          <template #footer>
-            <el-button @click="showBookDetail = false">关闭</el-button>
-            <el-button type="primary" :disabled="selectedBook?.inventory <= 0" @click="handleBorrowFromDetail">
-              {{ selectedBook?.inventory > 0 ? '立即借阅' : '暂时无法借阅' }}
-            </el-button>
-          </template>
-        </el-dialog>
 
-        <!-- 视图1: 首页 -->
-      <div v-if="currentView === 'home'" class="home-view">
+        <!-- 内容区域 -->
+        <div v-if="currentView === 'home'" class="home-view">
         <!-- 分类小标签 -->
         <div class="category-tags">
           <div 
@@ -182,680 +171,37 @@
           </div>
         </div>
       </div>
-
-      <!-- 视图2: 入馆须知 -->
-      <div v-if="currentView === 'notice'" class="notice-view content-wrapper">
-        <div class="notice-card">
-          <div class="notice-header">
-            <el-icon class="notice-icon"><InfoFilled /></el-icon>
-            <h2>入馆须知</h2>
-          </div>
-          <div class="notice-content">
-            <div class="notice-section">
-              <h3><el-icon><Reading /></el-icon>借阅规则</h3>
-              <ul>
-                <li>每位读者最多可借阅 <strong>3</strong> 本图书</li>
-                <li>借阅期限为 <strong>30</strong> 天，到期前可续借一次</li>
-                <li>借阅期满请准时归还，逾期将影响借阅权限</li>
-              </ul>
-            </div>
-            <div class="notice-section">
-              <h3><el-icon><Coin /></el-icon>损坏与丢失</h3>
-              <ul>
-                <li>请爱护图书，不得涂改、批注或撕页</li>
-                <li>图书丢失或严重损坏，需按原价 <strong>2倍</strong> 赔偿</li>
-                <li>轻微损坏需支付 <strong>5元</strong> 修补费用</li>
-              </ul>
-            </div>
-            <div class="notice-section">
-              <h3><el-icon><Clock /></el-icon>开放时间</h3>
-              <ul>
-                <li>周一至周五: <strong>9:00 - 21:00</strong></li>
-                <li>周六至周日: <strong>10:00 - 18:00</strong></li>
-                <li>法定节假日闭馆</li>
-              </ul>
-            </div>
-            <div class="notice-section">
-              <h3><el-icon><ChatDotRound /></el-icon>温馨提示</h3>
-              <ul>
-                <li>入馆时请保持安静，营造良好阅读环境</li>
-                <li>请将手机调至静音或振动模式</li>
-                <li>贵重物品请自行保管，如有丢失概不负责</li>
-                <li>如有疑问，请咨询前台工作人员</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 视图3: 个人中心 -->
-      <div v-if="currentView === 'profile'" class="profile-view content-wrapper">
-        <div class="profile-header">
-          <div class="profile-info">
-            <el-avatar :size="80" class="big-avatar" :style="{ backgroundColor: '#FF7A2F' }">
-              {{ userStore.username.charAt(0).toUpperCase() }}
-            </el-avatar>
-            <div class="profile-text">
-              <div class="profile-name">{{ userStore.username }}</div>
-              <div class="profile-role">普通用户</div>
-              <div class="profile-email" v-if="userStore.email">{{ userStore.email }}</div>
-            </div>
-          </div>
-          <div class="profile-stats">
-            <div class="stat-item">
-              <div class="stat-num">{{ myBorrows.length }}</div>
-              <div class="stat-label">当前借阅</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-num">{{ overdueCount }}</div>
-              <div class="stat-label">逾期记录</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-num">{{ returnedCount }}</div>
-              <div class="stat-label">已归还</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="profile-tabs">
-          <div class="tab-item" :class="{ active: activeProfileTab === 'borrow' }" @click="activeProfileTab = 'borrow'">我的借阅</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'history' }" @click="activeProfileTab = 'history'">借阅历史</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'stats' }" @click="activeProfileTab = 'stats'">阅读统计</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'info' }" @click="activeProfileTab = 'info'">个人信息</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'security' }" @click="activeProfileTab = 'security'">账号安全</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'privacy' }" @click="activeProfileTab = 'privacy'">隐私设置</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'preferences' }" @click="activeProfileTab = 'preferences'">阅读偏好</div>
-        </div>
-
-        <!-- 我的借阅 -->
-        <div v-if="activeProfileTab === 'borrow'" class="shelf-section">
-          <div class="section-header">
-            <h2 class="section-title">我的书架</h2>
-            <el-select v-model="borrowFilter" class="filter-select" placeholder="筛选状态">
-              <el-option label="全部" value="all"></el-option>
-              <el-option label="借阅中" value="borrowing"></el-option>
-              <el-option label="已归还" value="returned"></el-option>
-            </el-select>
-          </div>
-          
-          <el-empty v-if="filteredBorrows.length === 0" description="您还没有借阅记录哦" />
-          
-          <div v-else class="shelf-grid">
-             <div v-for="record in filteredBorrows" :key="record.id" class="shelf-card">
-                <div class="shelf-status-bar" :class="{ returned: record.status === 1 }">
-                  <span class="status-text">{{ record.status === 1 ? '已归还' : '借阅中' }}</span>
-                  <div class="shelf-status-indicator"></div>
+        <!-- 图书详情弹窗 -->
+        <el-dialog v-model="showBookDetail" :title="selectedBook?.title" width="500px" class="book-detail-dialog">
+          <div v-if="selectedBook" class="book-detail-content">
+            <div class="detail-header">
+              <div class="detail-cover" :style="{ background: getCoverGradient(selectedBook.id) }">
+                <span class="detail-cover-text">{{ selectedBook.title.charAt(0) }}</span>
+              </div>
+              <div class="detail-info">
+                <h3 class="detail-title">{{ selectedBook.title }}</h3>
+                <p class="detail-meta">
+                  <span class="meta-item"><el-icon><User /></el-icon>{{ selectedBook.author }}</span>
+                  <span class="meta-item"><el-icon><OfficeBuilding /></el-icon>{{ selectedBook.publisher }}</span>
+                  <span class="meta-item"><el-icon><Collection /></el-icon>{{ selectedBook.category }}</span>
+                </p>
+                <div class="detail-status" :class="{ 'status-available': selectedBook.inventory > 0, 'status-empty': selectedBook.inventory <= 0 }">
+                  {{ selectedBook.inventory > 0 ? '可借阅' : '已借完' }}
                 </div>
-                <div class="shelf-card-body">
-                  <div class="shelf-book-cover" :style="{ background: getCoverGradient(record.bookId) }">
-                    <el-icon><Reading /></el-icon>
-                  </div>
-                  <div class="shelf-book-info">
-                    <div class="shelf-book-title">{{ record.bookTitle }}</div>
-                    <div class="shelf-book-meta">
-                      <div class="shelf-book-time">借阅：{{ formatDate(record.borrowTime) }}</div>
-                      <div class="shelf-book-time" v-if="record.returnTime">归还：{{ formatDate(record.returnTime) }}</div>
-                      <div class="shelf-book-time overdue" v-if="record.status === 0 && isOverdue(record.borrowTime)">逾期</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="shelf-card-footer">
-                   <el-button 
-                    v-if="record.status === 0" 
-                    type="primary" 
-                    plain 
-                    class="return-btn-full"
-                    @click="handleReturn(record)"
-                  >
-                    归还图书
-                  </el-button>
-                  <el-button v-else disabled class="return-btn-full">已完成</el-button>
-                </div>
-             </div>
-          </div>
-        </div>
-
-        <!-- 个人信息 -->
-        <div v-if="activeProfileTab === 'info'" class="info-section">
-          <div class="section-header">
-            <h2 class="section-title">个人信息</h2>
-            <div class="header-actions">
-              <el-upload
-                class="avatar-uploader"
-                action="#"
-                :show-file-list="false"
-                :on-change="handleAvatarChange"
-                :before-upload="beforeAvatarUpload"
-              >
-                <el-avatar :size="64" class="avatar" :src="userAvatar">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-                <div class="avatar-upload-text">更换头像</div>
-              </el-upload>
-              <el-button type="primary" size="small" @click="editProfile = true">编辑信息</el-button>
-            </div>
-          </div>
-          
-          <div class="info-card">
-            <div class="info-item">
-              <div class="info-label">用户名</div>
-              <div class="info-value">{{ userStore.username }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">邮箱</div>
-              <div class="info-value">{{ userStore.email || '未设置' }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">注册时间</div>
-              <div class="info-value">{{ formatDate(userStore.registerTime) }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">借阅权限</div>
-              <div class="info-value">正常</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">头像</div>
-              <div class="info-value">
-                <el-avatar :size="40" :src="userAvatar">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
               </div>
             </div>
-            <div class="info-item action-item">
-              <div class="info-label">账户安全</div>
-              <div class="info-value">
-                <el-button type="primary" size="small" @click="changePassword = true">修改密码</el-button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 借阅历史 -->
-        <div v-if="activeProfileTab === 'history'" class="history-section">
-          <div class="section-header">
-            <h2 class="section-title">借阅历史</h2>
-            <el-select v-model="historyFilter" class="filter-select" placeholder="筛选年份">
-              <el-option label="全部" value="all"></el-option>
-              <el-option label="2026" value="2026"></el-option>
-              <el-option label="2025" value="2025"></el-option>
-              <el-option label="2024" value="2024"></el-option>
-            </el-select>
-          </div>
-          
-          <el-empty v-if="myBorrows.length === 0" description="您还没有借阅记录哦" />
-          
-          <div v-else class="shelf-grid">
-             <div v-for="record in sortedBorrowHistory" :key="record.id" class="shelf-card">
-                <div class="shelf-status-bar" :class="{ returned: record.status === 1 }">
-                  <span class="status-text">{{ record.status === 1 ? '已归还' : '借阅中' }}</span>
-                  <div class="shelf-status-indicator"></div>
-                </div>
-                <div class="shelf-card-body">
-                  <div class="shelf-book-cover" :style="{ background: getCoverGradient(record.bookId) }">
-                    <el-icon><Reading /></el-icon>
-                  </div>
-                  <div class="shelf-book-info">
-                    <div class="shelf-book-title">{{ record.bookTitle }}</div>
-                    <div class="shelf-book-meta">
-                      <div class="shelf-book-time">借阅：{{ formatDate(record.borrowTime) }}</div>
-                      <div class="shelf-book-time" v-if="record.returnTime">归还：{{ formatDate(record.returnTime) }}</div>
-                      <div class="shelf-book-time overdue" v-if="record.status === 0 && isOverdue(record.borrowTime)">逾期</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="shelf-card-footer">
-                   <el-button 
-                    v-if="record.status === 0" 
-                    type="primary" 
-                    plain 
-                    class="return-btn-full"
-                    @click="handleReturn(record)"
-                  >
-                    归还图书
-                  </el-button>
-                  <el-button v-else disabled class="return-btn-full">已完成</el-button>
-                </div>
-             </div>
-          </div>
-        </div>
-
-        <!-- 阅读统计 -->
-        <div v-if="activeProfileTab === 'stats'" class="stats-section">
-          <div class="section-header">
-            <h2 class="section-title">阅读统计</h2>
-            <el-select v-model="statsPeriod" class="filter-select" placeholder="统计周期">
-              <el-option label="最近30天" value="30days"></el-option>
-              <el-option label="最近3个月" value="3months"></el-option>
-              <el-option label="最近1年" value="1year"></el-option>
-              <el-option label="全部" value="all"></el-option>
-            </el-select>
-          </div>
-          
-          <div class="stats-grid">
-            <div class="stats-card">
-              <div class="stats-card-icon"><el-icon><Reading /></el-icon></div>
-              <div class="stats-card-content">
-                <div class="stats-card-value">{{ totalBorrows }}</div>
-                <div class="stats-card-label">总借阅量</div>
-              </div>
-            </div>
-            <div class="stats-card">
-              <div class="stats-card-icon"><el-icon><Clock /></el-icon></div>
-              <div class="stats-card-content">
-                <div class="stats-card-value">{{ avgBorrowDays }}天</div>
-                <div class="stats-card-label">平均借阅时长</div>
-              </div>
-            </div>
-            <div class="stats-card">
-              <div class="stats-card-icon"><el-icon><Trophy /></el-icon></div>
-              <div class="stats-card-content">
-                <div class="stats-card-value">{{ readingLevel }}</div>
-                <div class="stats-card-label">阅读等级</div>
-              </div>
-            </div>
-            <div class="stats-card">
-              <div class="stats-card-icon"><el-icon><Trophy /></el-icon></div>
-              <div class="stats-card-content">
-                <div class="stats-card-value">{{ borrowRank }}</div>
-                <div class="stats-card-label">借阅排名</div>
-              </div>
-            </div>
-          </div>
-          
-          <div class="chart-section">
-            <div class="chart-card">
-              <h3 class="chart-title">借阅趋势</h3>
-              <div class="chart-container" ref="trendChartRef"></div>
-            </div>
-            <div class="chart-card">
-              <h3 class="chart-title">图书分类占比</h3>
-              <div class="chart-container" ref="categoryChartRef"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 通知中心 -->
-        <div v-if="activeProfileTab === 'notifications'" class="notifications-section">
-          <div class="section-header">
-            <h2 class="section-title">通知中心</h2>
-            <el-button type="primary" size="small" @click="markAllAsRead">全部已读</el-button>
-          </div>
-          
-          <el-empty v-if="notifications.length === 0" description="暂无通知" />
-          
-          <div v-else class="notifications-list">
-            <div v-for="(notification, index) in notifications" :key="index" class="notification-item" :class="{ unread: !notification.read }">
-              <div class="notification-icon" :class="notification.type">
-                <el-icon><component :is="notification.icon" /></el-icon>
-              </div>
-              <div class="notification-content">
-                <div class="notification-title">{{ notification.title }}</div>
-                <div class="notification-desc">{{ notification.description }}</div>
-                <div class="notification-time">{{ formatDate(notification.time) }}</div>
-              </div>
-              <div class="notification-actions">
-                <el-button type="text" size="small" @click="markAsRead(index)">
-                  {{ notification.read ? '已读' : '标记已读' }}
-                </el-button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 编辑个人信息弹窗 -->
-        <el-dialog v-model="editProfile" title="编辑个人信息" width="500px">
-          <el-form :model="profileForm" label-width="100px" :rules="profileRules" ref="profileFormRef">
-            <el-form-item label="用户名">
-              <el-input v-model="profileForm.username" disabled></el-input>
-            </el-form-item>
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="profileForm.email" placeholder="请输入邮箱"></el-input>
-            </el-form-item>
-            <el-form-item label="性别" prop="gender">
-              <el-select v-model="profileForm.gender" placeholder="请选择性别">
-                <el-option label="男" value="male"></el-option>
-                <el-option label="女" value="female"></el-option>
-                <el-option label="保密" value="other"></el-option>
-              </el-select>
-            </el-form-item>
-            <el-form-item label="生日" prop="birthday">
-              <el-date-picker
-                v-model="profileForm.birthday"
-                type="date"
-                placeholder="选择日期"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
-              ></el-date-picker>
-            </el-form-item>
-            <el-form-item label="简介" prop="bio">
-              <el-input
-                v-model="profileForm.bio"
-                type="textarea"
-                placeholder="请输入个人简介"
-                :rows="3"
-              ></el-input>
-            </el-form-item>
-            <el-form-item label="所在地区" prop="location">
-              <el-input v-model="profileForm.location" placeholder="请输入所在地区"></el-input>
-            </el-form-item>
-          </el-form>
-          <template #footer>
-            <el-button @click="editProfile = false">取消</el-button>
-            <el-button type="primary" @click="saveProfile">保存</el-button>
-          </template>
-        </el-dialog>
-
-        <!-- 账号安全 -->
-        <div v-if="activeProfileTab === 'security'" class="security-section">
-          <div class="section-header">
-            <h2 class="section-title">账号安全</h2>
-            <el-button type="primary" size="small" @click="generateSecurityReport">安全检测</el-button>
-          </div>
-          
-          <div class="security-overview">
-            <div class="security-score">
-              <div class="score-circle">
-                <div class="score-value">{{ securityScore }}</div>
-                <div class="score-label">安全评分</div>
-              </div>
-              <div class="score-tips">
-                <el-tag :type="securityLevel.type" size="small">{{ securityLevel.label }}</el-tag>
-                <p>{{ securityLevel.description }}</p>
-              </div>
-            </div>
-          </div>
-          
-          <div class="security-card">
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Lock /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">密码修改</div>
-                <div class="security-desc">定期修改密码可以提高账号安全性</div>
-              </div>
-              <el-button type="primary" plain @click="changePassword = true">修改密码</el-button>
-            </div>
-            
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Message /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">邮箱绑定</div>
-                <div class="security-desc">{{ userStore.email ? '已绑定邮箱' : '未绑定邮箱' }}</div>
-              </div>
-              <el-button type="primary" plain @click="bindEmail = true">{{ userStore.email ? '修改邮箱' : '绑定邮箱' }}</el-button>
-            </div>
-            
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Message /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">手机号绑定</div>
-                <div class="security-desc">{{ userStore.phone ? '已绑定手机号' : '未绑定手机号' }}</div>
-              </div>
-              <el-button type="primary" plain @click="bindPhone = true">{{ userStore.phone ? '修改手机号' : '绑定手机号' }}</el-button>
-            </div>
-            
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Lock /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">两步验证</div>
-                <div class="security-desc">{{ twoFactorEnabled ? '已开启两步验证' : '未开启两步验证' }}</div>
-              </div>
-              <el-button type="primary" plain @click="toggleTwoFactor">
-                {{ twoFactorEnabled ? '关闭' : '开启' }}两步验证
-              </el-button>
-            </div>
-            
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Monitor /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">登录设备</div>
-                <div class="security-desc">查看和管理登录设备</div>
-              </div>
-              <el-button type="primary" plain @click="manageDevices = true">管理设备</el-button>
-            </div>
-            
-            <div class="security-item">
-              <div class="security-icon"><el-icon><Notebook /></el-icon></div>
-              <div class="security-content">
-                <div class="security-title">安全日志</div>
-                <div class="security-desc">查看账号的安全操作记录</div>
-              </div>
-              <el-button type="primary" plain @click="viewSecurityLog = true">查看日志</el-button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 隐私设置 -->
-        <div v-if="activeProfileTab === 'privacy'" class="privacy-section">
-          <div class="section-header">
-            <h2 class="section-title">隐私设置</h2>
-          </div>
-          
-          <div class="privacy-card">
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">个人信息可见性</div>
-                <div class="privacy-desc">控制个人信息对其他用户的可见性</div>
-              </div>
-              <el-switch v-model="privacySettings.profileVisible" active-text="公开" inactive-text="私密"></el-switch>
-            </div>
-            
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">借阅记录可见性</div>
-                <div class="privacy-desc">控制借阅记录对其他用户的可见性</div>
-              </div>
-              <el-switch v-model="privacySettings.borrowVisible" active-text="公开" inactive-text="私密"></el-switch>
-            </div>
-            
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">邮件通知</div>
-                <div class="privacy-desc">接收系统邮件通知</div>
-              </div>
-              <el-switch v-model="privacySettings.emailNotifications" active-text="开启" inactive-text="关闭"></el-switch>
-            </div>
-            
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">推送通知</div>
-                <div class="privacy-desc">接收系统推送通知</div>
-              </div>
-              <el-switch v-model="privacySettings.pushNotifications" active-text="开启" inactive-text="关闭"></el-switch>
-            </div>
-            
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">数据管理</div>
-                <div class="privacy-desc">导出或删除个人数据</div>
-              </div>
-              <el-button type="primary" plain @click="manageData = true">管理数据</el-button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 阅读偏好 -->
-        <div v-if="activeProfileTab === 'preferences'" class="preferences-section">
-          <div class="section-header">
-            <h2 class="section-title">阅读偏好</h2>
-          </div>
-          
-          <div class="preferences-card">
-            <div class="preference-item">
-              <div class="preference-title">喜欢的图书分类</div>
-              <div class="preference-desc">选择您感兴趣的图书分类，我们会为您推荐相关图书</div>
-              <div class="category-tags">
-                <el-tag
-                  v-for="category in selectedCategories"
-                  :key="category"
-                  closable
-                  @close="removeCategory(category)"
-                  class="category-tag"
-                >
-                  {{ category }}
-                </el-tag>
-                <el-button type="primary" plain size="small" @click="showCategorySelector = true">添加分类</el-button>
-              </div>
-            </div>
-            
-            <div class="preference-item">
-              <div class="preference-title">阅读目标</div>
-              <div class="preference-desc">设置您的阅读目标，我们会帮助您跟踪进度</div>
-              <el-input-number v-model="readingGoal" :min="1" :max="100" :step="1" label="每月阅读本数"></el-input-number>
-            </div>
-            
-            <div class="preference-item">
-              <div class="preference-title">推荐偏好</div>
-              <div class="preference-desc">设置您的推荐偏好，获得更精准的图书推荐</div>
-              <el-select v-model="recommendationType" placeholder="选择推荐类型">
-                <el-option label="热门图书" value="popular"></el-option>
-                <el-option label="新书推荐" value="new"></el-option>
-                <el-option label="个性化推荐" value="personalized"></el-option>
-              </el-select>
-            </div>
-          </div>
-        </div>
-
-        <!-- 修改密码弹窗 -->
-        <el-dialog v-model="changePassword" title="修改密码" width="400px">
-          <el-form :model="passwordForm" label-width="80px" :rules="passwordRules" ref="passwordFormRef">
-            <el-form-item label="旧密码" prop="oldPassword">
-              <el-input v-model="passwordForm.oldPassword" type="password" placeholder="请输入旧密码"></el-input>
-            </el-form-item>
-            <el-form-item label="新密码" prop="newPassword">
-              <el-input v-model="passwordForm.newPassword" type="password" placeholder="请输入新密码"></el-input>
-            </el-form-item>
-            <el-form-item label="确认密码" prop="confirmPassword">
-              <el-input v-model="passwordForm.confirmPassword" type="password" placeholder="请确认新密码"></el-input>
-            </el-form-item>
-          </el-form>
-          <template #footer>
-            <el-button @click="changePassword = false">取消</el-button>
-            <el-button type="primary" @click="savePassword">保存修改</el-button>
-          </template>
-        </el-dialog>
-
-        <!-- 绑定邮箱弹窗 -->
-        <el-dialog v-model="bindEmail" title="{{ userStore.email ? '修改邮箱' : '绑定邮箱' }}" width="400px">
-          <el-form :model="emailForm" label-width="80px" :rules="emailRules" ref="emailFormRef">
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="emailForm.email" placeholder="请输入邮箱"></el-input>
-            </el-form-item>
-            <el-form-item label="验证码" prop="code">
-              <el-row :gutter="10">
-                <el-col :span="16">
-                  <el-input v-model="emailForm.code" placeholder="请输入验证码"></el-input>
-                </el-col>
-                <el-col :span="8">
-                  <el-button type="primary" :disabled="countdown > 0" @click="sendEmailCode">
-                    {{ countdown > 0 ? `${countdown}秒后重新发送` : '发送验证码' }}
-                  </el-button>
-                </el-col>
-              </el-row>
-            </el-form-item>
-          </el-form>
-          <template #footer>
-            <el-button @click="bindEmail = false">取消</el-button>
-            <el-button type="primary" @click="saveEmail">保存</el-button>
-          </template>
-        </el-dialog>
-
-        <!-- 绑定手机号弹窗 -->
-        <el-dialog v-model="bindPhone" title="{{ userStore.phone ? '修改手机号' : '绑定手机号' }}" width="400px">
-          <el-form :model="phoneForm" label-width="80px" :rules="phoneRules" ref="phoneFormRef">
-            <el-form-item label="手机号" prop="phone">
-              <el-input v-model="phoneForm.phone" placeholder="请输入手机号"></el-input>
-            </el-form-item>
-            <el-form-item label="验证码" prop="code">
-              <el-row :gutter="10">
-                <el-col :span="16">
-                  <el-input v-model="phoneForm.code" placeholder="请输入验证码"></el-input>
-                </el-col>
-                <el-col :span="8">
-                  <el-button type="primary" :disabled="phoneCountdown > 0" @click="sendPhoneCode">
-                    {{ phoneCountdown > 0 ? `${phoneCountdown}秒后重新发送` : '发送验证码' }}
-                  </el-button>
-                </el-col>
-              </el-row>
-            </el-form-item>
-          </el-form>
-          <template #footer>
-            <el-button @click="bindPhone = false">取消</el-button>
-            <el-button type="primary" @click="savePhone">保存</el-button>
-          </template>
-        </el-dialog>
-
-        <!-- 分类选择器弹窗 -->
-        <el-dialog v-model="showCategorySelector" title="选择图书分类" width="400px">
-          <el-select v-model="categoryForm.categories" multiple placeholder="请选择图书分类">
-            <el-option v-for="cat in allCategories" :key="cat.value" :label="cat.label" :value="cat.label"></el-option>
-          </el-select>
-          <template #footer>
-            <el-button @click="showCategorySelector = false">取消</el-button>
-            <el-button type="primary" @click="addCategories">确定</el-button>
-          </template>
-        </el-dialog>
-
-        <!-- 头像上传裁剪弹窗 -->
-        <el-dialog v-model="avatarUploadDialog" title="上传头像" width="600px">
-          <div class="avatar-crop-container">
-            <div class="crop-preview">
-              <img :src="cropperImage" alt="预览" class="crop-image" />
-              <div class="crop-guide">
-                <div class="crop-frame"></div>
-                <p class="crop-tip">请调整头像位置和大小</p>
-              </div>
+            <div class="detail-description" v-if="selectedBook.description">
+              <h4><el-icon><Document /></el-icon>书籍简介</h4>
+              <p>{{ selectedBook.description }}</p>
             </div>
           </div>
           <template #footer>
-            <el-button @click="handleCropCancel">取消</el-button>
-            <el-button type="primary" @click="handleCropSuccess">确定上传</el-button>
+            <el-button @click="showBookDetail = false">关闭</el-button>
+            <el-button type="primary" :disabled="selectedBook?.inventory <= 0" @click="handleBorrowFromDetail">
+              {{ selectedBook?.inventory > 0 ? '立即借阅' : '暂时无法借阅' }}
+            </el-button>
           </template>
         </el-dialog>
-
-        <!-- 两步验证设置弹窗 -->
-        <el-dialog v-model="twoFactorDialog" title="开启两步验证" width="500px">
-          <div class="two-factor-setup">
-            <div class="setup-step">
-              <h3>步骤 1: 验证身份</h3>
-              <p>我们将向您的手机发送验证码，请输入以验证身份</p>
-              <el-form :model="twoFactorForm" label-width="80px">
-                <el-form-item label="验证码">
-                  <el-row :gutter="10">
-                    <el-col :span="16">
-                      <el-input v-model="twoFactorForm.code" placeholder="请输入验证码"></el-input>
-                    </el-col>
-                    <el-col :span="8">
-                      <el-button type="primary" :disabled="twoFactorCountdown > 0" @click="sendTwoFactorCode">
-                        {{ twoFactorCountdown > 0 ? `${twoFactorCountdown}秒后重新发送` : '发送验证码' }}
-                      </el-button>
-                    </el-col>
-                  </el-row>
-                </el-form-item>
-              </el-form>
-            </div>
-            <div class="setup-step">
-              <h3>步骤 2: 完成设置</h3>
-              <div class="qr-code-section">
-                <div class="qr-code-placeholder">
-                  <el-icon class="qr-icon"><View /></el-icon>
-                  <p>扫码添加到验证器</p>
-                </div>
-                <div class="backup-codes">
-                  <h4>备份验证码</h4>
-                  <p class="backup-tip">请保存以下备份代码，用于无法接收短信时登录</p>
-                  <div class="code-list">
-                    <el-tag v-for="code in backupCodes" :key="code" class="backup-code">{{ code }}</el-tag>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <template #footer>
-            <el-button @click="twoFactorDialog = false">取消</el-button>
-            <el-button type="primary" @click="handleTwoFactorSetup">完成设置</el-button>
-          </template>
-        </el-dialog>
-      </div>
 
     </main>
   </div>
@@ -3953,7 +3299,21 @@ onUnmounted(() => {
   font-size: 14px;
   text-align: center;
 }
+.el-carousel__item h3 {
+  color: #475669;
+  opacity: 0.75;
+  line-height: 200px;
+  margin: 0;
+  text-align: center;
+}
 
+.el-carousel__item:nth-child(2n) {
+  background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+  background-color: #d3dce6;
+}
 @keyframes pulse {
   0% {
     opacity: 1;

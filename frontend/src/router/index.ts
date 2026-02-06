@@ -21,11 +21,6 @@ const router = createRouter({
       component: () => import('../views/Register.vue')
     },
     {
-      path: '/notice',
-      name: 'notice',
-      component: () => import('../views/Notice.vue')
-    },
-    {
       path: '/profile',
       name: 'profile',
       component: () => import('../views/Profile.vue'),
@@ -42,6 +37,33 @@ const router = createRouter({
       name: 'admin-home',
       component: () => import('../views/AdminHome.vue'),
       meta: { requiresAuth: true, role: 'ADMIN' }
+    },
+    {
+      path: '/layout',
+      name: 'layout',
+      children: [
+        {
+          path: 'notice',
+          name: 'notice',
+          component: () => import('../views/Notice.vue')
+        },
+        {
+          path: 'guide',
+          name: 'guide',
+          component: () => import('../views/Guide.vue')
+        },
+        {
+          path: 'Announcement',
+          name: 'Announcement',
+          component: () => import('../views/Announcement.vue')
+        },
+        {
+          path: 'ai-nav',
+          name: 'ai-nav',
+          component: () => import('../views/AiNav.vue')
+        }
+      ],
+      component: () => import('../views/Layout.vue')
     }
   ]
 })
