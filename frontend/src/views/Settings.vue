@@ -1,54 +1,5 @@
 <template>
-  <div class="app-container">
-    <!-- 顶部导航栏 -->
-    <header class="nav-header">
-      <div class="nav-content">
-        <div class="logo" @click="router.push('/')">
-          <span class="logo-icon">📚</span>
-          <span class="logo-text">LOGO</span>
-        </div>
-        <nav class="main-nav">
-          <div class="nav-item" :class="{ active: true }">账号设置</div>
-        </nav>
-        <div class="user-actions">
-          <template v-if="userStore.isLoggedIn">
-            <el-dropdown trigger="click" @command="handleUserCommand">
-              <div class="user-profile-trigger">
-                <el-avatar :size="32" class="user-avatar" :style="{ backgroundColor: '#fff' }">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-                <span class="username">{{ userStore.username }}</span>
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </div>
-              <template #dropdown>
-                <el-dropdown-menu class="custom-dropdown">
-                  <el-dropdown-item command="profile">
-                    <el-icon><User /></el-icon>个人中心
-                  </el-dropdown-item>
-                  <el-dropdown-item command="settings">
-                    <el-icon><Setting /></el-icon>账号设置
-                  </el-dropdown-item>
-                  <el-dropdown-item divided command="logout">
-                    <el-icon><SwitchButton /></el-icon>退出登录
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-          <template v-else>
-            <div class="guest-actions">
-              <button class="login-btn" @click="router.push('/login')">
-                登录
-              </button>
-            </div>
-          </template>
-        </div>
-      </div>
-    </header>
-
-    <!-- 主内容区 -->
-    <main class="main-body">
-      <div class="settings-view content-wrapper">
+  <div class="settings-view content-wrapper">
         <div class="settings-header">
           <h2 class="section-title">账号设置</h2>
         </div>
@@ -135,53 +86,51 @@
             <el-button v-if="twoFactorEnabled" type="primary" plain @click="twoFactorDialog = true">管理设置</el-button>
           </div>
         </div>
-      </div>
 
-      <!-- 两步验证设置弹窗 -->
-      <el-dialog v-model="twoFactorDialog" title="开启两步验证" width="500px">
-        <div class="two-factor-setup">
-          <div class="setup-step">
-            <h3>步骤 1: 验证身份</h3>
-            <p>我们将向您的手机发送验证码，请输入以验证身份</p>
-            <el-form :model="twoFactorForm" label-width="80px">
-              <el-form-item label="验证码">
-                <el-row :gutter="10">
-                  <el-col :span="16">
-                    <el-input v-model="twoFactorForm.code" placeholder="请输入验证码"></el-input>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-button type="primary" :disabled="twoFactorCountdown > 0" @click="sendTwoFactorCode">
-                      {{ twoFactorCountdown > 0 ? `${twoFactorCountdown}秒后重新发送` : '发送验证码' }}
-                    </el-button>
-                  </el-col>
-                </el-row>
-              </el-form-item>
-            </el-form>
-          </div>
-          <div class="setup-step">
-            <h3>步骤 2: 完成设置</h3>
-            <div class="qr-code-section">
-              <div class="qr-code-placeholder">
-                <el-icon class="qr-icon"><View /></el-icon>
-                <p>扫码添加到验证器</p>
-              </div>
-              <div class="backup-codes">
-                <h4>备份验证码</h4>
-                <p class="backup-tip">请保存以下备份代码，用于无法接收短信时登录</p>
-                <div class="code-list">
-                  <el-tag v-for="code in backupCodes" :key="code" class="backup-code">{{ code }}</el-tag>
+        <!-- 两步验证设置弹窗 -->
+        <el-dialog v-model="twoFactorDialog" title="开启两步验证" width="500px">
+          <div class="two-factor-setup">
+            <div class="setup-step">
+              <h3>步骤 1: 验证身份</h3>
+              <p>我们将向您的手机发送验证码，请输入以验证身份</p>
+              <el-form :model="twoFactorForm" label-width="80px">
+                <el-form-item label="验证码">
+                  <el-row :gutter="10">
+                    <el-col :span="16">
+                      <el-input v-model="twoFactorForm.code" placeholder="请输入验证码"></el-input>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-button type="primary" :disabled="twoFactorCountdown > 0" @click="sendTwoFactorCode">
+                        {{ twoFactorCountdown > 0 ? `${twoFactorCountdown}秒后重新发送` : '发送验证码' }}
+                      </el-button>
+                    </el-col>
+                  </el-row>
+                </el-form-item>
+              </el-form>
+            </div>
+            <div class="setup-step">
+              <h3>步骤 2: 完成设置</h3>
+              <div class="qr-code-section">
+                <div class="qr-code-placeholder">
+                  <el-icon class="qr-icon"><View /></el-icon>
+                  <p>扫码添加到验证器</p>
+                </div>
+                <div class="backup-codes">
+                  <h4>备份验证码</h4>
+                  <p class="backup-tip">请保存以下备份代码，用于无法接收短信时登录</p>
+                  <div class="code-list">
+                    <el-tag v-for="code in backupCodes" :key="code" class="backup-code">{{ code }}</el-tag>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-        <template #footer>
-          <el-button @click="twoFactorDialog = false">取消</el-button>
-          <el-button type="primary" @click="handleTwoFactorSetup">完成设置</el-button>
-        </template>
-      </el-dialog>
-    </main>
-  </div>
+          <template #footer>
+            <el-button @click="twoFactorDialog = false">取消</el-button>
+            <el-button type="primary" @click="handleTwoFactorSetup">完成设置</el-button>
+          </template>
+        </el-dialog>
+      </div>
 </template>
 
 <script setup lang="ts">
@@ -292,13 +241,23 @@ const handleUserCommand = (command: string) => {
       router.push('/login')
       return
     }
-    router.push('/profile')
+    router.push({
+      path: '/layout/profile',
+      query: {
+        tab: '个人中心'
+      }
+    })
   } else if (command === 'settings') {
     if (!userStore.isLoggedIn) {
       router.push('/login')
       return
     }
-    router.push('/settings')
+    router.push({
+      path: '/layout/settings',
+      query: {
+        tab: '账号设置'
+      }
+    })
   }
 }
 

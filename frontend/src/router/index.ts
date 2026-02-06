@@ -21,18 +21,6 @@ const router = createRouter({
       component: () => import('../views/Register.vue')
     },
     {
-      path: '/profile',
-      name: 'profile',
-      component: () => import('../views/Profile.vue'),
-      meta: { requiresAuth: true, role: 'USER' }
-    },
-    {
-      path: '/settings',
-      name: 'settings',
-      component: () => import('../views/Settings.vue'),
-      meta: { requiresAuth: true, role: 'USER' }
-    },
-    {
       path: '/admin',
       name: 'admin-home',
       component: () => import('../views/AdminHome.vue'),
@@ -61,6 +49,18 @@ const router = createRouter({
           path: 'ai-nav',
           name: 'ai-nav',
           component: () => import('../views/AiNav.vue')
+        },
+        {
+          path: 'profile',
+          name: 'profile',
+          component: () => import('../views/Profile.vue'),
+          meta: { requiresAuth: true, role: 'USER' }
+        },
+        {
+          path: 'settings',
+          name: 'settings',
+          component: () => import('../views/Settings.vue'),
+          meta: { requiresAuth: true, role: 'USER' }
         }
       ],
       component: () => import('../views/Layout.vue')

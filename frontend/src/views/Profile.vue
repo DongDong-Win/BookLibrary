@@ -1,54 +1,6 @@
 <template>
-  <div class="app-container">
-    <!-- 顶部导航栏 -->
-    <header class="nav-header">
-      <div class="nav-content">
-        <div class="logo" @click="router.push('/')">
-          <span class="logo-icon">📚</span>
-          <span class="logo-text">LOGO</span>
-        </div>
-        <nav class="main-nav">
-          <div class="nav-item" :class="{ active: true }">个人中心</div>
-        </nav>
-        <div class="user-actions">
-          <template v-if="userStore.isLoggedIn">
-            <el-dropdown trigger="click" @command="handleUserCommand">
-              <div class="user-profile-trigger">
-                <el-avatar :size="32" class="user-avatar" :style="{ backgroundColor: '#fff' }">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-                <span class="username">{{ userStore.username }}</span>
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </div>
-              <template #dropdown>
-                <el-dropdown-menu class="custom-dropdown">
-                  <el-dropdown-item command="profile">
-                    <el-icon><User /></el-icon>个人中心
-                  </el-dropdown-item>
-                  <el-dropdown-item command="settings">
-                    <el-icon><Setting /></el-icon>账号设置
-                  </el-dropdown-item>
-                  <el-dropdown-item divided command="logout">
-                    <el-icon><SwitchButton /></el-icon>退出登录
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-          <template v-else>
-            <div class="guest-actions">
-              <button class="login-btn" @click="router.push('/login')">
-                登录
-              </button>
-            </div>
-          </template>
-        </div>
-      </div>
-    </header>
-
-    <!-- 主内容区 -->
-    <main class="main-body">
-      <div class="profile-view content-wrapper">
+  <div class="profile-view content-wrapper">
+        <!-- 头部开始 -->
         <div class="profile-header">
           <div class="profile-info">
             <el-avatar :size="80" class="big-avatar" :style="{ backgroundColor: '#FF7A2F' }">
@@ -75,18 +27,18 @@
             </div>
           </div>
         </div>
-
+        <!-- 头部结束 -->
+         <!-- 选项卡开始 -->
         <div class="profile-tabs">
           <div class="tab-item" :class="{ active: activeProfileTab === 'borrow' }" @click="activeProfileTab = 'borrow'">我的借阅</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'history' }" @click="activeProfileTab = 'history'">借阅历史</div>
           <div class="tab-item" :class="{ active: activeProfileTab === 'stats' }" @click="activeProfileTab = 'stats'">阅读统计</div>
           <div class="tab-item" :class="{ active: activeProfileTab === 'info' }" @click="activeProfileTab = 'info'">个人信息</div>
           <div class="tab-item" :class="{ active: activeProfileTab === 'security' }" @click="activeProfileTab = 'security'">账号安全</div>
           <div class="tab-item" :class="{ active: activeProfileTab === 'privacy' }" @click="activeProfileTab = 'privacy'">隐私设置</div>
           <div class="tab-item" :class="{ active: activeProfileTab === 'preferences' }" @click="activeProfileTab = 'preferences'">阅读偏好</div>
         </div>
-
-        <!-- 我的借阅 -->
+        <!-- 选项卡结束 -->
+        <!-- 1.我的借阅 -->
         <div v-if="activeProfileTab === 'borrow'" class="shelf-section">
           <div class="section-header">
             <h2 class="section-title">我的书架</h2>
@@ -107,14 +59,14 @@
                 </div>
                 <div class="shelf-card-body">
                   <div class="shelf-book-cover" :style="{ background: getCoverGradient(record.bookId) }">
-                    <el-icon><Reading /></el-icon>
+                    <span class="shelf-book-cover-text">{{ record.bookTitle.charAt(0) }}</span>
                   </div>
                   <div class="shelf-book-info">
                     <div class="shelf-book-title">{{ record.bookTitle }}</div>
                     <div class="shelf-book-meta">
-                      <div class="shelf-book-time">借阅：{{ formatDate(record.borrowTime) }}</div>
-                      <div class="shelf-book-time" v-if="record.returnTime">归还：{{ formatDate(record.returnTime) }}</div>
-                      <div class="shelf-book-time overdue" v-if="record.status === 0 && isOverdue(record.borrowTime)">逾期</div>
+                      <div class="shelf-book-time">借阅日期：{{ formatDate(record.borrow_time) }}</div>
+                      <div class="shelf-book-time">归还日期：{{ record.return_time ? formatDate(record.return_time) : '未归还' }}</div>
+                      <div class="shelf-book-time overdue" v-if="record.status === 0 && isOverdue(record.borrow_time)">逾期</div>
                     </div>
                   </div>
                 </div>
@@ -134,94 +86,7 @@
           </div>
         </div>
 
-        <!-- 个人信息 -->
-        <div v-if="activeProfileTab === 'info'" class="info-section">
-          <div class="section-header">
-            <h2 class="section-title">个人信息</h2>
-            <div class="header-actions">
-              <el-upload
-                class="avatar-uploader"
-                action="#"
-                :show-file-list="false"
-                :on-change="handleAvatarChange"
-                :before-upload="beforeAvatarUpload"
-              >
-                <el-avatar :size="64" class="avatar" :src="userAvatar">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-                <div class="avatar-upload-text">更换头像</div>
-              </el-upload>
-              <el-button type="primary" size="small" @click="editProfile = true">编辑信息</el-button>
-            </div>
-          </div>
-          
-          <div class="info-card">
-            <div class="info-item">
-              <div class="info-label">用户名</div>
-              <div class="info-value">{{ userStore.username }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">邮箱</div>
-              <div class="info-value">{{ userStore.email || '未设置' }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">注册时间</div>
-              <div class="info-value">{{ formatDate(userStore.registerTime) }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">借阅权限</div>
-              <div class="info-value">正常</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">头像</div>
-              <div class="info-value">
-                <el-avatar :size="40" :src="userAvatar">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-              </div>
-            </div>
-            <div class="info-item action-item">
-              <div class="info-label">账户安全</div>
-              <div class="info-value">
-                <el-button type="primary" size="small" @click="router.push('/settings')">修改密码</el-button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 借阅历史 -->
-        <div v-if="activeProfileTab === 'history'" class="history-section">
-          <div class="section-header">
-            <h2 class="section-title">借阅历史</h2>
-            <el-select v-model="historyFilter" class="filter-select" placeholder="筛选年份">
-              <el-option label="全部" value="all"></el-option>
-              <el-option label="2026" value="2026"></el-option>
-              <el-option label="2025" value="2025"></el-option>
-              <el-option label="2024" value="2024"></el-option>
-            </el-select>
-          </div>
-          
-          <el-empty v-if="sortedBorrowHistory.length === 0" description="您还没有借阅记录哦" />
-          
-          <div v-else class="shelf-grid">
-             <div v-for="record in sortedBorrowHistory" :key="record.id" class="shelf-card">
-                <div class="shelf-status-bar" :class="{ returned: record.status === 1 }">
-                  <span class="status-text">{{ record.status === 1 ? '已归还' : '借阅中' }}</span>
-                  <div class="shelf-status-indicator"></div>
-                </div>
-                <div class="shelf-card-body">
-                  <div class="shelf-book-cover" :style="{ background: getCoverGradient(record.bookId) }">
-                    <el-icon><Reading /></el-icon>
-                  </div>
-                  <div class="shelf-book-info">
-                    <div class="shelf-book-title">{{ record.bookTitle }}</div>
-                  </div>
-                </div>
-             </div>
-          </div>
-        </div>
-
-        <!-- 阅读统计 -->
+        <!-- 2.阅读统计 -->
         <div v-if="activeProfileTab === 'stats'" class="stats-section">
           <div class="section-header">
             <h2 class="section-title">阅读统计</h2>
@@ -276,29 +141,56 @@
           </div>
         </div>
 
-        <!-- 通知中心 -->
-        <div v-if="activeProfileTab === 'notifications'" class="notifications-section">
+        <!-- 3.个人信息 -->
+        <div v-if="activeProfileTab === 'info'" class="info-section">
           <div class="section-header">
-            <h2 class="section-title">通知中心</h2>
-            <el-button type="primary" size="small" @click="markAllAsRead">全部已读</el-button>
+            <h2 class="section-title">个人信息</h2>
+            <div class="header-actions">
+              <el-upload
+                class="avatar-uploader"
+                action="#"
+                :show-file-list="false"
+                :on-change="handleAvatarChange"
+                :before-upload="beforeAvatarUpload"
+              >
+                <el-avatar :size="64" class="avatar" :src="userAvatar">
+                  {{ userStore.username.charAt(0).toUpperCase() }}
+                </el-avatar>
+                <div class="avatar-upload-text">更换头像</div>
+              </el-upload>
+              <el-button type="primary" size="small" @click="editProfile = true">编辑信息</el-button>
+            </div>
           </div>
           
-          <el-empty v-if="notifications.length === 0" description="暂无通知" />
-          
-          <div v-else class="notifications-list">
-            <div v-for="(notification, index) in notifications" :key="index" class="notification-item" :class="{ unread: !notification.read }">
-              <div class="notification-icon" :class="notification.type">
-                <el-icon><component :is="notification.icon" /></el-icon>
+          <div class="info-card">
+            <div class="info-item">
+              <div class="info-label">用户名</div>
+              <div class="info-value">{{ userStore.username }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">邮箱</div>
+              <div class="info-value">{{ userStore.email || '未设置' }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">注册时间</div>
+              <div class="info-value">{{ formatDate(userStore.registerTime) }}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">借阅权限</div>
+              <div class="info-value">正常</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">头像</div>
+              <div class="info-value">
+                <el-avatar :size="40" :src="userAvatar">
+                  {{ userStore.username.charAt(0).toUpperCase() }}
+                </el-avatar>
               </div>
-              <div class="notification-content">
-                <div class="notification-title">{{ notification.title }}</div>
-                <div class="notification-desc">{{ notification.description }}</div>
-                <div class="notification-time">{{ formatDate(notification.time) }}</div>
-              </div>
-              <div class="notification-actions">
-                <el-button type="text" size="small" @click="markAsRead(index)">
-                  {{ notification.read ? '已读' : '标记已读' }}
-                </el-button>
+            </div>
+            <div class="info-item action-item">
+              <div class="info-label">账户安全</div>
+              <div class="info-value">
+                <el-button type="primary" size="small" @click="router.push('/layout/settings')">修改密码</el-button>
               </div>
             </div>
           </div>
@@ -347,7 +239,7 @@
           </template>
         </el-dialog>
 
-        <!-- 账号安全 -->
+        <!-- 4.账号安全 -->
         <div v-if="activeProfileTab === 'security'" class="security-section">
           <div class="section-header">
             <h2 class="section-title">账号安全</h2>
@@ -374,7 +266,7 @@
                 <div class="security-title">密码修改</div>
                 <div class="security-desc">定期修改密码可以提高账号安全性</div>
               </div>
-              <el-button type="primary" plain @click="router.push('/settings')">修改密码</el-button>
+              <el-button type="primary" plain @click="router.push('/layout/settings')">修改密码</el-button>
             </div>
             
             <div class="security-item">
@@ -426,7 +318,7 @@
           </div>
         </div>
 
-        <!-- 隐私设置 -->
+        <!-- 5.隐私设置 -->
         <div v-if="activeProfileTab === 'privacy'" class="privacy-section">
           <div class="section-header">
             <h2 class="section-title">隐私设置</h2>
@@ -465,17 +357,10 @@
               <el-switch v-model="privacySettings.pushNotifications" active-text="开启" inactive-text="关闭"></el-switch>
             </div>
             
-            <div class="privacy-item">
-              <div class="privacy-content">
-                <div class="privacy-title">数据管理</div>
-                <div class="privacy-desc">导出或删除个人数据</div>
-              </div>
-              <el-button type="primary" plain @click="manageData = true">管理数据</el-button>
-            </div>
           </div>
         </div>
 
-        <!-- 阅读偏好 -->
+        <!-- 6.阅读偏好 -->
         <div v-if="activeProfileTab === 'preferences'" class="preferences-section">
           <div class="section-header">
             <h2 class="section-title">阅读偏好</h2>
@@ -658,12 +543,10 @@
           </template>
         </el-dialog>
       </div>
-    </main>
-  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, onUnmounted } from 'vue'
+import { ref, onMounted, computed, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import request from '../utils/request'
@@ -941,13 +824,23 @@ const handleUserCommand = (command: string) => {
       router.push('/login')
       return
     }
-    router.push('/profile')
+    router.push({
+      path: '/layout/profile',
+      query: {
+        tab: '个人中心'
+      }
+    })
   } else if (command === 'settings') {
     if (!userStore.isLoggedIn) {
       router.push('/login')
       return
     }
-    router.push('/settings')
+    router.push({
+      path: '/layout/settings',
+      query: {
+        tab: '账号设置'
+      }
+    })
   }
 }
 
@@ -979,15 +872,16 @@ const getCoverGradient = (id: number) => {
     'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
     'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
     'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-    'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+    'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+    'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    'linear-gradient(135deg, #fad0c4 0%, #ffd1ff 100%)',
+    'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+    'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)',
+    'linear-gradient(135deg, #fccb90 0%, #d57eeb 100%)',
+    'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
   ];
   return gradients[id % gradients.length];
 }
-
-
-
-
-
 
 
 const fetchBooks = async () => {
@@ -1074,15 +968,16 @@ const handleReturn = (record: any) => {
   })
 }
 
-const isOverdue = (borrowTime: string) => {
+const isOverdue = (borrowTime: string | undefined | null) => {
+  if (!borrowTime) return false
   const borrowDate = new Date(borrowTime)
   const now = new Date()
   const diffDays = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
   return diffDays > 30
 }
 
-const formatDate = (date: string) => {
-  if (!date || date === '未归还') return date
+const formatDate = (date: string | undefined | null) => {
+  if (!date || date === '未归还') return date || '未知'
   const d = new Date(date)
   return d.toLocaleDateString()
 }
@@ -1363,17 +1258,22 @@ const destroyCharts = () => {
   categoryChartInstance?.dispose()
 }
 
+// 监听标签页切换，重新初始化图表
+watch(() => activeProfileTab.value, (newTab) => {
+  if (newTab === 'stats') {
+    // 切换到阅读统计标签页时，延迟初始化图表，确保DOM已渲染
+    setTimeout(() => {
+      initCharts()
+    }, 300)
+  }
+})
+
 // 初始化
 onMounted(() => {
   fetchBooks()
   if (userStore.isLoggedIn) {
     fetchMyBorrows()
   }
-  
-  // 延迟初始化图表，确保DOM已渲染
-  setTimeout(() => {
-    initCharts()
-  }, 1000)
   
   // 监听窗口大小变化
   window.addEventListener('resize', handleResize)
@@ -2111,10 +2011,16 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-size: 32px !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
+}
+
+/* 历史记录书架图书封面文字 - 增加选择器优先级 */
+.profile-view .history-section .shelf-card .shelf-book-cover .shelf-book-cover-text {
+  font-size: 32px !important;
+  font-weight: bold !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
 }
 
 .profile-view .history-section .shelf-card .shelf-book-info {
@@ -2185,10 +2091,16 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-size: 32px !important;
   flex-shrink: 0 !important;
   margin: 0 !important;
+}
+
+/* 书架图书封面文字 - 增加选择器优先级 */
+.profile-view .shelf-section .shelf-card .shelf-book-cover .shelf-book-cover-text {
+  font-size: 32px !important;
+  font-weight: bold !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
 }
 
 /* 书架图书信息 - 增加选择器优先级 */

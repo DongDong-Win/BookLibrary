@@ -58,8 +58,11 @@
         <!-- Banner轮播图 -->
         <div class="banner-section">
           <el-carousel :interval="4000" type="card" height="200px">
-            <el-carousel-item v-for="item in 6" :key="item">
-              <h3 text="2xl" justify="center">{{ item }}</h3>
+            <el-carousel-item v-for="(img, index) in carouselImages" :key="index">
+              <img 
+              :src="img.url" 
+              :alt="img.alt" 
+              class="carousel-img" />
             </el-carousel-item>
           </el-carousel>
         </div>
@@ -248,14 +251,14 @@ const profileForm = ref({
   email: '',
   password: ''
 })
-const bannerImages = [
-  { url: "https://picsum.photos/id/24/1200/200" },  // 图书馆相关图片（可替换为你的图床链接）
-  { url: "https://picsum.photos/id/25/1200/200" },
-  { url: "https://picsum.photos/id/26/1200/200" },
-  { url: "https://picsum.photos/id/27/1200/200" },
-  { url: "https://picsum.photos/id/28/1200/200" },
+const carouselImages = [
+  { url: '/assets/images/banner1.jpg', alt: '本地轮播图1' },
+  { url: '/assets/images/banner2.jpg', alt: '本地轮播图2' },
+  { url: '/assets/images/banner3.jpg', alt: '本地轮播图3' },
+  { url: '/assets/images/banner4.jpg', alt: '本地轮播图4' },
+  { url: '/assets/images/banner5.jpg', alt: '本地轮播图5' },
+  { url: '/assets/images/banner6.jpg', alt: '本地轮播图6' },
 ];
-
 // 图片加载失败兜底（显示默认图书封面）
 const handleImgError = (e) => {
   e.target.src = "https://picsum.photos/id/1074/1200/200";  // 默认兜底图片
@@ -496,13 +499,23 @@ const handleUserCommand = (command: string) => {
       router.push('/login')
       return
     }
-    router.push('/profile')
+    router.push({
+      path: '/layout/profile',
+      query: {
+        tab: '个人中心'
+      }
+    })
   } else if (command === 'settings') {
     if (!userStore.isLoggedIn) {
       router.push('/login')
       return
     }
-    router.push('/settings')
+    router.push({
+      path: '/layout/settings',
+      query: {
+        tab: '账号设置'
+      }
+    })
   }
 }
 
@@ -1954,7 +1967,25 @@ onUnmounted(() => {
   width: 200px;
   height: 200px;
 }
+.el-carousel__item {
+  height: 200px; /* 和走马灯高度保持一致 */
+}
 
+.el-carousel__item:nth-child(2n) {
+  background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+  background-color: #d3dce6;
+}
+
+/* 核心：图片样式，让图片适配轮播容器 */
+.carousel-img {
+  width: 100%;    /* 宽度铺满容器 */
+  height: 100%;   /* 高度铺满容器 */
+  object-fit: cover; /* 保持图片比例，裁剪多余部分（不会拉伸变形） */
+  display: block; /* 消除图片默认的行内间隙 */
+}
 /* 标签页滚动提示 */
 @media (max-width: 768px) {
   .profile-tabs {
@@ -3344,5 +3375,24 @@ onUnmounted(() => {
     font-size: 12px;
     bottom: -30px;
   }
+  .el-carousel__item {
+  height: 200px; /* 和走马灯高度保持一致 */
+}
+
+.el-carousel__item:nth-child(2n) {
+  background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+  background-color: #d3dce6;
+}
+
+/* 核心：图片样式，让图片适配轮播容器 */
+.carousel-img {
+  width: 100%;    /* 宽度铺满容器 */
+  height: 100%;   /* 高度铺满容器 */
+  object-fit: cover; /* 保持图片比例，裁剪多余部分（不会拉伸变形） */
+  display: block; /* 消除图片默认的行内间隙 */
+}
 }
 </style>

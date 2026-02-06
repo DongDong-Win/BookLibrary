@@ -77,9 +77,19 @@ const handleUserCommand = (command: string) => {
     userStore.logout()
     ElMessage.success('已退出登录')
   } else if (command === 'profile') {
-    router.push('/')
+    router.push({
+      path: '/layout/profile',
+      query: {
+        tab: '个人中心'
+      }
+    })
   } else if (command === 'settings') {
-    router.push('/')
+    router.push({
+      path: '/layout/settings',
+      query: {
+        tab: '账号设置'
+      }
+    })
   }
 }
 </script>
