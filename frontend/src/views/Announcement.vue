@@ -39,7 +39,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Bell, New, Star, Warning } from '@element-plus/icons-vue'
+import { Bell, Star, Warning } from '@element-plus/icons-vue'
 
 const query = ref('')
 const router = useRouter()

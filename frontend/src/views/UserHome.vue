@@ -83,7 +83,7 @@
               }
             })">便民指引</div>
             <div class="nav-tab" @click="router.push({
-              path:'/layout/Announcement',
+              path:'/layout/announcement',
               query:{
                 tab:'公告'
               }
@@ -220,6 +220,14 @@ import { Search, Reading, User, Setting, SwitchButton, ArrowDown, CircleCheck, C
 import * as echarts from 'echarts'
 import { CATEGORIES_WITH_ALL } from '../constants/categories'
 
+// 引入轮播图
+import banner1 from '../assets/images/banner1.jpg'
+import banner2 from '../assets/images/banner2.jpg'
+import banner3 from '../assets/images/banner3.jpg'
+import banner4 from '../assets/images/banner4.jpg'
+import banner5 from '../assets/images/banner5.jpg'
+import banner6 from '../assets/images/banner6.jpg'
+
 const router = useRouter()
 const userStore = useUserStore()
 
@@ -252,12 +260,12 @@ const profileForm = ref({
   password: ''
 })
 const carouselImages = [
-  { url: '/assets/images/banner1.jpg', alt: '本地轮播图1' },
-  { url: '/assets/images/banner2.jpg', alt: '本地轮播图2' },
-  { url: '/assets/images/banner3.jpg', alt: '本地轮播图3' },
-  { url: '/assets/images/banner4.jpg', alt: '本地轮播图4' },
-  { url: '/assets/images/banner5.jpg', alt: '本地轮播图5' },
-  { url: '/assets/images/banner6.jpg', alt: '本地轮播图6' },
+  { url: banner1, alt: '本地轮播图1' },
+  { url: banner2, alt: '本地轮播图2' },
+  { url: banner3, alt: '本地轮播图3' },
+  { url: banner4, alt: '本地轮播图4' },
+  { url: banner5, alt: '本地轮播图5' },
+  { url: banner6, alt: '本地轮播图6' },
 ];
 // 图片加载失败兜底（显示默认图书封面）
 const handleImgError = (e) => {
@@ -1967,25 +1975,7 @@ onUnmounted(() => {
   width: 200px;
   height: 200px;
 }
-.el-carousel__item {
-  height: 200px; /* 和走马灯高度保持一致 */
-}
 
-.el-carousel__item:nth-child(2n) {
-  background-color: #99a9bf;
-}
-
-.el-carousel__item:nth-child(2n + 1) {
-  background-color: #d3dce6;
-}
-
-/* 核心：图片样式，让图片适配轮播容器 */
-.carousel-img {
-  width: 100%;    /* 宽度铺满容器 */
-  height: 100%;   /* 高度铺满容器 */
-  object-fit: cover; /* 保持图片比例，裁剪多余部分（不会拉伸变形） */
-  display: block; /* 消除图片默认的行内间隙 */
-}
 /* 标签页滚动提示 */
 @media (max-width: 768px) {
   .profile-tabs {
@@ -3375,20 +3365,7 @@ onUnmounted(() => {
     font-size: 12px;
     bottom: -30px;
   }
-  .el-carousel__item {
-  height: 200px; /* 和走马灯高度保持一致 */
-}
-
-.el-carousel__item:nth-child(2n) {
-  background-color: #99a9bf;
-}
-
-.el-carousel__item:nth-child(2n + 1) {
-  background-color: #d3dce6;
-}
-
-/* 核心：图片样式，让图片适配轮播容器 */
-.carousel-img {
+  .carousel-img {
   width: 100%;    /* 宽度铺满容器 */
   height: 100%;   /* 高度铺满容器 */
   object-fit: cover; /* 保持图片比例，裁剪多余部分（不会拉伸变形） */
