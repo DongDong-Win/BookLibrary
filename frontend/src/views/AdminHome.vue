@@ -419,6 +419,7 @@
           <!-- 系统设置开始 -->
           <div v-if="activeMenu === 'settings'" class="management-section">
             <div class="card">
+              <!-- 系统设置头开始 -->
               <div class="card-header">
                 <h3>系统设置</h3>
                 <el-button type="primary" @click="saveSettings" class="action-btn">
@@ -426,8 +427,11 @@
                   保存设置
                 </el-button>
               </div>
+              <!-- 系统设置头结束 -->
+               <!-- 系统设置内容开始 -->
               <div class="card-body">
                 <el-tabs v-model="activeSettingTab">
+                  <!-- 基础设置开始 -->
                   <el-tab-pane label="基础设置" name="basic">
                     <el-form :model="systemSettings" label-width="120px" class="modern-form">
                       <el-form-item label="系统名称">
@@ -459,6 +463,8 @@
                       </el-form-item>
                     </el-form>
                   </el-tab-pane>
+                  <!-- 基础设置结束 -->
+                  <!-- 借阅规则开始 -->
                   <el-tab-pane label="借阅规则" name="borrow">
                     <el-form :model="borrowRules" label-width="120px" class="modern-form">
                       <el-form-item label="最大借阅数">
@@ -478,6 +484,10 @@
                       </el-form-item>
                     </el-form>
                   </el-tab-pane>
+                  <!-- 借阅规则结束 -->
+
+                  <!--  先删除无用部分（内容过于难） 要用时删除后完整注释和功能
+                   邮件模板开始 
                   <el-tab-pane label="邮件模板" name="email">
                     <el-form label-width="120px" class="modern-form">
                       <el-form-item label="借阅成功模板">
@@ -491,6 +501,8 @@
                       </el-form-item>
                     </el-form>
                   </el-tab-pane>
+                   邮件模板结束 
+                   日志管理开始 
                   <el-tab-pane label="日志管理" name="logs">
                     <div class="logs-section">
                       <div class="logs-filters">
@@ -530,6 +542,8 @@
                       </div>
                     </div>
                   </el-tab-pane>
+                   日志管理结束 
+                   数据备份开始 
                   <el-tab-pane label="数据备份" name="backup">
                     <div class="backup-section">
                       <div class="backup-info">
@@ -572,8 +586,12 @@
                       </div>
                     </div>
                   </el-tab-pane>
+                   数据备份结束 
+                 -->
+                  
                 </el-tabs>
               </div>
+               <!-- 系统设置内容结束 -->
             </div>
           </div>
           <!-- 系统设置结束 -->
@@ -582,100 +600,100 @@
       </el-container>
       <!-- 主栏结束 -->
     </el-container>
-
-    <!-- 书籍编辑弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑图书' : '新增图书'">
-      <el-form :model="bookForm" label-width="80px">
-        <el-form-item label="书名">
-          <el-input v-model="bookForm.title" />
-        </el-form-item>
-        <el-form-item label="作者">
-          <el-input v-model="bookForm.author" />
-        </el-form-item>
-        <el-form-item label="出版社">
-          <el-input v-model="bookForm.publisher" />
-        </el-form-item>
-<el-form-item label="分类">
-          <el-select v-model="bookForm.category" placeholder="请选择分类" style="width: 100%">
-            <el-option 
-              v-for="category in BOOK_CATEGORIES" 
-              :key="category.value"
-              :label="category.label" 
-              :value="category.value" 
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="库存">
-          <el-input-number v-model="bookForm.inventory" :min="0" />
-        </el-form-item>
-        <el-form-item label="价格">
-          <el-input-number v-model="bookForm.price" :precision="2" :step="0.1" :min="0" />
-        </el-form-item>
-        <el-form-item label="简介">
-          <el-input v-model="bookForm.description" type="textarea" :rows="4" placeholder="请输入图书简介" />
-        </el-form-item>
-        <el-form-item label="图书图片">
-          <el-upload
-            class="image-upload-area"
-            :action="uploadUrl"
-            :show-file-list="false"
-            :on-success="handleImageSuccess"
-            :before-upload="beforeImageUpload"
-            accept="image/*"
-          >
-            <img v-if="bookForm.image" :src="bookForm.image" class="upload-preview" />
-            <div v-else class="upload-placeholder">
-              <el-icon class="upload-icon"><Plus /></el-icon>
-              <div class="upload-text">点击上传图片</div>
-              <div class="upload-hint">支持 JPG/PNG 格式</div>
-            </div>
-          </el-upload>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialogVisible = false" size="large">取消</el-button>
-        <el-button type="primary" @click="saveBook" size="large">确定</el-button>
-      </template>
-    </el-dialog>
-
-    <!-- 用户编辑弹窗 -->
-    <el-dialog 
-      v-model="userDialogVisible" 
-      :title="isUserEdit ? '编辑用户' : '新增用户'"
-      class="modern-dialog"
-      width="500px"
-    >
-      <el-form :model="userForm" :rules="userRules" ref="userFormRef" label-width="80px" class="modern-form">
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="userForm.username" :disabled="isUserEdit" placeholder="请输入用户名" />
-        </el-form-item>
-        <el-form-item label="密码" :prop="isUserEdit ? '' : 'password'">
-          <el-input v-model="userForm.password" type="password" :placeholder="isUserEdit ? '留空表示不修改' : '请输入密码'" />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="userForm.phone" placeholder="请输入手机号" />
-        </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-select v-model="userForm.role" placeholder="请选择角色">
-            <el-option label="普通用户" value="USER" />
-            <el-option label="管理员" value="ADMIN" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-switch v-model="userForm.status" active-value="1" inactive-value="0" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="userForm.email" placeholder="请输入邮箱（选填）" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="userForm.remark" type="textarea" :rows="3" placeholder="请输入备注信息" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="userDialogVisible = false" size="large">取消</el-button>
-        <el-button type="primary" @click="saveUser" size="large">确定</el-button>
-      </template>
-    </el-dialog>
+    <!-- 弹窗部分开始 -->
+      <!-- 书籍编辑弹窗 -->
+      <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑图书' : '新增图书'">
+        <el-form :model="bookForm" label-width="80px">
+          <el-form-item label="书名">
+            <el-input v-model="bookForm.title" />
+          </el-form-item>
+          <el-form-item label="作者">
+            <el-input v-model="bookForm.author" />
+          </el-form-item>
+          <el-form-item label="出版社">
+            <el-input v-model="bookForm.publisher" />
+          </el-form-item>
+  <el-form-item label="分类">
+            <el-select v-model="bookForm.category" placeholder="请选择分类" style="width: 100%">
+              <el-option 
+                v-for="category in BOOK_CATEGORIES" 
+                :key="category.value"
+                :label="category.label" 
+                :value="category.value" 
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="库存">
+            <el-input-number v-model="bookForm.inventory" :min="0" />
+          </el-form-item>
+          <el-form-item label="价格">
+            <el-input-number v-model="bookForm.price" :precision="2" :step="0.1" :min="0" />
+          </el-form-item>
+          <el-form-item label="简介">
+            <el-input v-model="bookForm.description" type="textarea" :rows="4" placeholder="请输入图书简介" />
+          </el-form-item>
+          <el-form-item label="图书图片">
+            <el-upload
+              class="image-upload-area"
+              :action="uploadUrl"
+              :show-file-list="false"
+              :on-success="handleImageSuccess"
+              :before-upload="beforeImageUpload"
+              accept="image/*"
+            >
+              <img v-if="bookForm.image" :src="bookForm.image" class="upload-preview" />
+              <div v-else class="upload-placeholder">
+                <el-icon class="upload-icon"><Plus /></el-icon>
+                <div class="upload-text">点击上传图片</div>
+                <div class="upload-hint">支持 JPG/PNG 格式</div>
+              </div>
+            </el-upload>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="dialogVisible = false" size="large">取消</el-button>
+          <el-button type="primary" @click="saveBook" size="large">确定</el-button>
+        </template>
+      </el-dialog>
+      <!-- 用户编辑弹窗 -->
+      <el-dialog 
+        v-model="userDialogVisible" 
+        :title="isUserEdit ? '编辑用户' : '新增用户'"
+        class="modern-dialog"
+        width="500px"
+      >
+        <el-form :model="userForm" :rules="userRules" ref="userFormRef" label-width="80px" class="modern-form">
+          <el-form-item label="用户名" prop="username">
+            <el-input v-model="userForm.username" :disabled="isUserEdit" placeholder="请输入用户名" />
+          </el-form-item>
+          <el-form-item label="密码" :prop="isUserEdit ? '' : 'password'">
+            <el-input v-model="userForm.password" type="password" :placeholder="isUserEdit ? '留空表示不修改' : '请输入密码'" />
+          </el-form-item>
+          <el-form-item label="手机号" prop="phone">
+            <el-input v-model="userForm.phone" placeholder="请输入手机号" />
+          </el-form-item>
+          <el-form-item label="角色" prop="role">
+            <el-select v-model="userForm.role" placeholder="请选择角色">
+              <el-option label="普通用户" value="USER" />
+              <el-option label="管理员" value="ADMIN" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="状态" prop="status">
+            <el-switch v-model="userForm.status" active-value="1" inactive-value="0" />
+          </el-form-item>
+          <el-form-item label="邮箱" prop="email">
+            <el-input v-model="userForm.email" placeholder="请输入邮箱（选填）" />
+          </el-form-item>
+          <el-form-item label="备注">
+            <el-input v-model="userForm.remark" type="textarea" :rows="3" placeholder="请输入备注信息" />
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="userDialogVisible = false" size="large">取消</el-button>
+          <el-button type="primary" @click="saveUser" size="large">确定</el-button>
+        </template>
+      </el-dialog>
+    <!-- 弹窗部分结束 -->
   </div>
 </template>
 <script setup lang="ts">
@@ -890,14 +908,21 @@ const fetchDashboardData = async () => {
     console.log('Users API Response:', usersRes);
     console.log('Borrow API Response:', borrowRes);
     
+    // 转换借阅记录的字段名：下划线命名转为驼峰命名
+    const formattedBorrowData = borrowRes.data.map((item: any) => ({
+      ...item,
+      borrowTime: item.borrow_time || item.borrowTime,
+      returnTime: item.return_time || item.returnTime
+    }));
+    
     // 计算数据
     const totalBooks = booksRes.data.total || booksRes.data.records?.length || 0;
     const totalUsers = usersRes.data.total || usersRes.data.records?.length || 0;
-    const totalBorrows = borrowRes.data.length;
-    const pendingReturns = borrowRes.data.filter((item: any) => item.status === 0).length;
+    const totalBorrows = formattedBorrowData.length;
+    const pendingReturns = formattedBorrowData.filter((item: any) => item.status === 0).length;
     
     // 简单的逾期计算（假设借阅超过30天为逾期）
-    const overdueCount = borrowRes.data.filter((item: any) => {
+    const overdueCount = formattedBorrowData.filter((item: any) => {
       if (item.status === 0) {
         const borrowDate = new Date(item.borrowTime);
         const now = new Date();
@@ -929,7 +954,7 @@ const fetchDashboardData = async () => {
         const d = new Date(now)
         d.setDate(now.getDate() - i)
         const label = `${d.getMonth() + 1}月${d.getDate()}日`
-        const count = borrowRes.data.filter((item: any) => {
+        const count = formattedBorrowData.filter((item: any) => {
           const bt = new Date(item.borrowTime)
           return bt.getFullYear() === d.getFullYear() && bt.getMonth() === d.getMonth() && bt.getDate() === d.getDate()
         }).length
@@ -1588,7 +1613,12 @@ const fetchRecords = async () => {
     }
     
     const res: any = await request.get('/borrow/all', { params })
-    recordList.value = res.data
+    // 转换字段名：下划线命名转为驼峰命名
+    recordList.value = res.data.map((item: any) => ({
+      ...item,
+      borrowTime: item.borrow_time || item.borrowTime,
+      returnTime: item.return_time || item.returnTime
+    }))
     recordTotal.value = res.data.length
   } catch (error) {
     console.error('获取借阅记录失败:', error)

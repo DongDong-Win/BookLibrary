@@ -15,6 +15,7 @@ public class User {
     private String password;
     private String role; // ADMIN, USER
     private String phone;
+    private String email;
     private Integer status; // 1: enable, 0: disable
     private LocalDateTime createTime;
 }
