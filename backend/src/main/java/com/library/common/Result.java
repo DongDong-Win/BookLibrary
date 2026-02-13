@@ -1,7 +1,7 @@
 package com.library.common;
 
 import lombok.Data;
-
+//统一返回结果类
 @Data
 public class Result<T> {
     private Integer code; // 200 success, 500 error

@@ -1,5 +1,5 @@
 package com.library.constants;
-
+// 图书分类常量类
 public class BookCategories {
     public static final String LITERATURE = "文学类";
     public static final String SOCIAL_SCIENCE = "社科类";

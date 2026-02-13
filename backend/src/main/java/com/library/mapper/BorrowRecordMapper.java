@@ -7,16 +7,16 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import java.util.List;
 import java.util.Map;
-
 @Mapper
 public interface BorrowRecordMapper extends BaseMapper<BorrowRecord> {
+        //查询用户自己的借阅记录
     @Select("SELECT r.*, b.title as bookTitle, b.author as bookAuthor, u.username as username " +
             "FROM borrow_record r " +
             "LEFT JOIN book b ON r.book_id = b.id " +
             "LEFT JOIN user u ON r.user_id = u.id " +
             "WHERE r.user_id = #{userId} ORDER BY r.borrow_time DESC")
     List<Map<String, Object>> selectMyRecords(Long userId);
-
+        //查询所有借阅记录（管理员）
     @Select("SELECT r.*, b.title as bookTitle, b.author as bookAuthor, u.username as username " +
             "FROM borrow_record r " +
             "LEFT JOIN book b ON r.book_id = b.id " +

@@ -26,7 +26,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
-
+// Spring Security配置类
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor

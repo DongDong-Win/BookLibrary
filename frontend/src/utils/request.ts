@@ -1,13 +1,16 @@
+//axios封装
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 import router from '../router'
 
+//统一前缀
 const service = axios.create({
-  baseURL: '/api',
+  baseURL: 'http://localhost:3000/api',
   timeout: 5000
 })
 
+//
 service.interceptors.request.use(
   (config) => {
     const userStore = useUserStore()
