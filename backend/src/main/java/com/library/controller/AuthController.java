@@ -25,10 +25,6 @@ public class AuthController {
     public Result<Map<String, Object>> login(@RequestBody LoginRequest request) {
         User user = userService.login(request.getUsername(), request.getPassword());
 
-        if (user == null || !request.getPassword().equals(user.getPassword())) {
-            return Result.error("用户名或密码错误");
-        }
-
         if (user.getStatus() == 0) {
             return Result.error("账号已被禁用");
         }
