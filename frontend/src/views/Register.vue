@@ -20,7 +20,13 @@
           <el-form-item prop="phone" class="input-item">
             <div class="input-wrapper">
               <el-icon class="input-icon"><Message /></el-icon>
-              <el-input v-model="form.phone" placeholder="请输入手机号（选填）" :prefix-icon="Message" />
+              <el-input v-model="form.phone" placeholder="请输入手机号" :prefix-icon="Message" />
+            </div>
+          </el-form-item>
+          <el-form-item prop="email" class="input-item">
+            <div class="input-wrapper">
+              <el-icon class="input-icon"><Message /></el-icon>
+              <el-input v-model="form.email" placeholder="请输入邮箱" :prefix-icon="Message" />
             </div>
           </el-form-item>
           <el-form-item prop="password" class="input-item">
@@ -75,6 +81,7 @@ const loading = ref(false)
 const form = reactive({
   username: '',
   phone: '',
+  email: '',
   password: '',
   confirmPassword: ''
 })
@@ -92,8 +99,20 @@ const validateUsername = (rule: any, value: string, callback: Function) => {
 }
 
 const validatePhone = (rule: any, value: string, callback: Function) => {
-  if (value && !/^1[3-9]\d{9}$/.test(value)) {
+  if (!value) {
+    callback(new Error('请输入手机号'))
+  } else if (!/^1[3-9]\d{9}$/.test(value)) {
     callback(new Error('请输入正确的手机号'))
+  } else {
+    callback()
+  }
+}
+
+const validateEmail = (rule: any, value: string, callback: Function) => {
+  if (!value) {
+    callback(new Error('请输入邮箱'))
+  } else if (!/^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) {
+    callback(new Error('请输入正确的邮箱格式'))
   } else {
     callback()
   }
@@ -114,7 +133,10 @@ const rules = {
     { required: true, validator: validateUsername, trigger: 'blur' }
   ],
   phone: [
-    { validator: validatePhone, trigger: 'blur' }
+    { required: true, validator: validatePhone, trigger: 'blur' }
+  ],
+  email: [
+    { required: true, validator: validateEmail, trigger: 'blur' }
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
@@ -134,7 +156,8 @@ const handleRegister = async () => {
         await request.post('/auth/register', {
           username: form.username,
           password: form.password,
-          phone: form.phone || null
+          phone: form.phone,
+          email: form.email
         })
         ElMessage.success('注册成功，请登录')
         router.push('/login')

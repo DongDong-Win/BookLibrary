@@ -1,0 +1,1 @@
+import{u as s,e as a,f as r,g as u,i as l,h as p,w as c,m}from"./index-7b67e7c4.js";const f={__name:"404",setup(_){const t=s(),o=()=>{t.push({path:"/"})};return(d,e)=>{const n=a("el-button");return r(),u("div",null,[e[1]||(e[1]=l("h1",null,"404 Not Found",-1)),p(n,{type:"primary",onClick:o},{default:c(()=>[...e[0]||(e[0]=[m("返回首页",-1)])]),_:1})])}}};export{f as default};

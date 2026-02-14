@@ -7,6 +7,7 @@ D:\LB\library-system\backend\src\main\java\com\library\service\UserService.java
 D:\LB\library-system\backend\src\main\java\com\library\common\Result.java
 D:\LB\library-system\backend\src\main\java\com\library\service\BookService.java
 D:\LB\library-system\backend\src\main\java\com\library\entity\BorrowRecord.java
+D:\LB\library-system\backend\src\main\java\com\library\config\PasswordEncoderConfig.java
 D:\LB\library-system\backend\src\main\java\com\library\controller\AuthController.java
 D:\LB\library-system\backend\src\main\java\com\library\entity\Book.java
 D:\LB\library-system\backend\src\main\java\com\library\controller\BookController.java

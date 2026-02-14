@@ -46,8 +46,20 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new IllegalArgumentException("密码长度需为6-20个字符");
         }
 
-        if (request.getPhone() != null && !request.getPhone().isEmpty() && !Pattern.matches("^1[3-9]\\d{9}$", request.getPhone())) {
+        if (request.getPhone() == null || request.getPhone().isEmpty()) {
+            throw new IllegalArgumentException("手机号不能为空");
+        }
+
+        if (!Pattern.matches("^1[3-9]\\d{9}$", request.getPhone())) {
             throw new IllegalArgumentException("请输入正确的手机号格式");
+        }
+
+        if (request.getEmail() == null || request.getEmail().isEmpty()) {
+            throw new IllegalArgumentException("邮箱不能为空");
+        }
+
+        if (!Pattern.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", request.getEmail())) {
+            throw new IllegalArgumentException("请输入正确的邮箱格式");
         }
 
         User existUser = userMapper.selectOne(new QueryWrapper<User>().eq("username", request.getUsername()));
@@ -59,6 +71,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setUsername(request.getUsername());
         user.setPassword(request.getPassword());
         user.setPhone(request.getPhone());
+        user.setEmail(request.getEmail());
         user.setRole("USER");
         user.setStatus(1);
         user.setCreateTime(LocalDateTime.now());
