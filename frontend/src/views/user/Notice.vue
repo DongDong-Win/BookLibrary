@@ -41,7 +41,7 @@
         </div>
       </div>
       <div class="notice-footer">
-        <el-button type="primary" size="large" @click="router.push('/')">开始借阅</el-button>
+        <el-button type="primary" size="large" @click="router.push('/home')">开始借阅</el-button>
       </div>
     </div>
   </div>
@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user'
+import { useUserStore } from '../../stores/user'
 import { ElMessage } from 'element-plus'
 import { InfoFilled, Reading, Coin, Clock, ChatDotRound } from '@element-plus/icons-vue'
 

@@ -2,21 +2,35 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '../stores/user'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+    history: createWebHistory((import.meta as any).env.BASE_URL),
+    //置顶跳转
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0 }
+    }
+  },
   routes: [
-    //用户首页
     {
       path: '/',
-      name: 'home',
-      component: () => import('../views/UserHome.vue'),
-      meta: { requiresAuth: false }
+      redirect: '/login'
     },
     //登录页
     {
       path: '/login',
       name: 'login',
-      component: () => import('../views/Login.vue')
+      component: () => import('../views/Login.vue'),
+      meta: { requiresAuth: false }   // 登录页不需要鉴权
     },
+    //用户首页
+    {
+      path: '/home',
+      name: 'home',
+      component: () => import('../views/user/UserHome.vue'),
+      meta: { requiresAuth: true }  // 需要鉴权
+    },
+
     //注册页
     {
       path: '/register',
@@ -27,7 +41,7 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'admin-home',
-      component: () => import('../views/AdminHome.vue'),
+      component: () => import('../views/admin/AdminHome.vue'),
       meta: { requiresAuth: true, role: 'ADMIN' }
     },
     //用户功能页（父）
@@ -39,42 +53,42 @@ const router = createRouter({
         {
           path: 'notice',
           name: 'notice',
-          component: () => import('../views/Notice.vue')
+          component: () => import('../views/user/Notice.vue')
         },
         //便民指引（子）
         {
           path: 'guide',
           name: 'guide',
-          component: () => import('../views/Guide.vue')
+          component: () => import('../views/user/Guide.vue')
         },
         //公告（子）
         {
           path: 'announcement',
           name: 'announcement',
-          component: () => import('../views/Announcement.vue')
+          component: () => import('../views/user/Announcement.vue')
         },
         //ai导航（子）
         {
           path: 'ai-nav',
           name: 'ai-nav',
-          component: () => import('../views/AiNav.vue')
+          component: () => import('../views/user/AiNav.vue')
         },
         //个人中心（子）
         {
           path: 'profile',
           name: 'profile',
-          component: () => import('../views/Profile.vue'),
+          component: () => import('../views/user/Profile.vue'),
           meta: { requiresAuth: true, role: 'USER' }
         },
         //账号设置（子）
         {
           path: 'settings',
           name: 'settings',
-          component: () => import('../views/Settings.vue'),
+          component: () => import('../views/user/Settings.vue'),
           meta: { requiresAuth: true, role: 'USER' }
         }
       ],
-      component: () => import('../views/Layout.vue')
+      component: () => import('../components/Layout.vue')
     },
     //404页面
     {

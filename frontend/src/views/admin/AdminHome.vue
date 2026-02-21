@@ -699,11 +699,11 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user'
-import request from '../utils/request'
+import { useUserStore } from '../../stores/user'
+import request from '../../utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowDown, SwitchButton, Plus, Edit, Delete, Search, UserFilled, Collection, User, DocumentChecked, Setting, DataAnalysis, Book, Users, List, Bell, InfoFilled, WarningFilled, SuccessFilled, Calendar, Filter, Refresh, Clock, Key, Download, Upload, Check } from '@element-plus/icons-vue'
-import { BOOK_CATEGORIES } from '../constants/categories'
+import { BOOK_CATEGORIES } from '../../constants/categories'
 // 按需导入 ECharts，减少包体积
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
@@ -738,7 +738,7 @@ echarts.use([
 
 const router = useRouter()
 const userStore = useUserStore()
-const activeMenu = ref('books')
+const activeMenu = ref('dashboard')
 
 const getPageTitle = computed(() => {
   const titles: Record<string, string> = {
@@ -914,6 +914,7 @@ const fetchDashboardData = async () => {
       borrowTime: item.borrow_time || item.borrowTime,
       returnTime: item.return_time || item.returnTime
     }));
+    console.log('Formatted borrow data:', formattedBorrowData)
     
     // 计算数据
     const totalBooks = booksRes.data.total || booksRes.data.records?.length || 0;
@@ -927,10 +928,12 @@ const fetchDashboardData = async () => {
         const borrowDate = new Date(item.borrowTime);
         const now = new Date();
         const diffDays = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24));
+        console.log('Dashboard overdue check:', item.bookTitle, 'borrowTime:', item.borrowTime, 'diffDays:', diffDays, 'isOverdue:', diffDays > 30);
         return diffDays > 30;
       }
       return false;
     }).length;
+    console.log('Total overdue count:', overdueCount);
     
     // 简单的分类统计
     const categoryMap: Record<string, number> = {};
@@ -1613,12 +1616,14 @@ const fetchRecords = async () => {
     }
     
     const res: any = await request.get('/borrow/all', { params })
+    console.log('Borrow records raw data:', res.data)
     // 转换字段名：下划线命名转为驼峰命名
     recordList.value = res.data.map((item: any) => ({
       ...item,
       borrowTime: item.borrow_time || item.borrowTime,
       returnTime: item.return_time || item.returnTime
     }))
+    console.log('Borrow records after transform:', recordList.value)
     recordTotal.value = res.data.length
   } catch (error) {
     console.error('获取借阅记录失败:', error)
@@ -1674,10 +1679,13 @@ const overdueCount = computed(() => {
 
 const isOverdue = (record: any) => {
   if (record.status === 1) return false
-  const borrowDate = new Date(record.borrowTime)
+  const borrowTimeStr = record.borrowTime || record.borrow_time
+  if (!borrowTimeStr) return false
+  const borrowDate = new Date(borrowTimeStr)
   const now = new Date()
   const daysDiff = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
-  return daysDiff > 30 // 假设借阅期限为30天
+  console.log('isOverdue check:', record.bookTitle, 'borrowTime:', borrowTimeStr, 'daysDiff:', daysDiff)
+  return daysDiff > 30
 }
 
 const handleRecordPageChange = (page: number) => {
@@ -1701,6 +1709,7 @@ const getCategoryColor = (category: string) => {
 
 onMounted(() => {
   fetchBooks()
+  fetchDashboardData()
 })
 </script>
 

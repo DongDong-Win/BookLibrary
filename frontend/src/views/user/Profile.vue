@@ -53,8 +53,12 @@
           
           <div v-else class="shelf-grid">
              <div v-for="record in filteredBorrows" :key="record.id" class="shelf-card">
-                <div class="shelf-status-bar" :class="{ returned: record.status === 1 }">
-                  <span class="status-text">{{ record.status === 1 ? '已归还' : '借阅中' }}</span>
+                <div class="shelf-status-bar" :class="{ returned: record.status === 1, overdue: record.status === 0 && isOverdue(record.borrow_time) }">
+                  <span class="status-text">
+                    <template v-if="record.status === 1">已归还</template>
+                    <template v-else-if="isOverdue(record.borrow_time)">逾期</template>
+                    <template v-else>借阅中</template>
+                  </span>
                   <div class="shelf-status-indicator"></div>
                 </div>
                 <div class="shelf-card-body">
@@ -66,7 +70,6 @@
                     <div class="shelf-book-meta">
                       <div class="shelf-book-time">借阅日期：{{ formatDate(record.borrow_time) }}</div>
                       <div class="shelf-book-time">归还日期：{{ record.return_time ? formatDate(record.return_time) : '未归还' }}</div>
-                      <div class="shelf-book-time overdue" v-if="record.status === 0 && isOverdue(record.borrow_time)">逾期</div>
                     </div>
                   </div>
                 </div>
@@ -190,7 +193,13 @@
             <div class="info-item action-item">
               <div class="info-label">账户安全</div>
               <div class="info-value">
-                <el-button type="primary" size="small" @click="router.push('/layout/settings')">修改密码</el-button>
+                <el-button type="primary" size="small" @click="router.push({
+                  path: '/layout/settings',
+                  query: {
+                    tab: '账号设置'
+                  }
+                })">修改密码</el-button>
+               
               </div>
             </div>
           </div>
@@ -266,7 +275,12 @@
                 <div class="security-title">密码修改</div>
                 <div class="security-desc">定期修改密码可以提高账号安全性</div>
               </div>
-              <el-button type="primary" plain @click="router.push('/layout/settings')">修改密码</el-button>
+              <el-button type="primary" plain @click="router.push({
+                path: '/layout/settings',
+                query: {
+                  tab: '账号设置'
+                }
+              })">修改密码</el-button>
             </div>
             
             <div class="security-item">
@@ -422,7 +436,7 @@
         </el-dialog>
 
         <!-- 绑定邮箱弹窗 -->
-        <el-dialog v-model="bindEmail" title="{{ userStore.email ? '修改邮箱' : '绑定邮箱' }}" width="400px">
+        <el-dialog v-model="bindEmail" :title="userStore.email ? '修改邮箱' : '绑定邮箱'" width="400px">
           <el-form :model="emailForm" label-width="80px" :rules="emailRules" ref="emailFormRef">
             <el-form-item label="邮箱" prop="email">
               <el-input v-model="emailForm.email" placeholder="请输入邮箱"></el-input>
@@ -447,7 +461,7 @@
         </el-dialog>
 
         <!-- 绑定手机号弹窗 -->
-        <el-dialog v-model="bindPhone" title="{{ userStore.phone ? '修改手机号' : '绑定手机号' }}" width="400px">
+        <el-dialog v-model="bindPhone" :title=" userStore.phone ? '修改手机号' : '绑定手机号' " width="400px">
           <el-form :model="phoneForm" label-width="80px" :rules="phoneRules" ref="phoneFormRef">
             <el-form-item label="手机号" prop="phone">
               <el-input v-model="phoneForm.phone" placeholder="请输入手机号"></el-input>
@@ -548,12 +562,12 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user'
-import request from '../utils/request'
+import { useUserStore } from '../../stores/user'
+import request from '../../utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Reading, User, Setting, SwitchButton, ArrowDown, CircleCheck, CircleClose, OfficeBuilding, Collection, Document, InfoFilled, Coin, Clock, ChatDotRound, Trophy, Lock, Message, Monitor, Notebook, View, CirclePlus, WarningFilled, CheckCircle } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
-import { CATEGORIES_WITH_ALL } from '../constants/categories'
+import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -719,7 +733,7 @@ let categoryChartInstance = null
 // 计算属性
 const overdueCount = computed(() => {
   return myBorrows.value.filter(record => 
-    record.status === 0 && isOverdue(record.borrowTime)
+    record.status === 0 && isOverdue(record.borrow_time || record.borrowTime)
   ).length
 })
 
@@ -729,12 +743,10 @@ const returnedCount = computed(() => {
 
 const sortedBorrowHistory = computed(() => {
   return myBorrows.value.sort((a, b) => {
-    // 首先按状态排序，借阅中（0）排在前面，已归还（1）排在后面
     if (a.status !== b.status) {
       return a.status - b.status
     }
-    // 然后按借阅时间降序排序，最新的排在前面
-    return new Date(b.borrowTime).getTime() - new Date(a.borrowTime).getTime()
+    return new Date(b.borrow_time || b.borrowTime).getTime() - new Date(a.borrow_time || a.borrowTime).getTime()
   })
 })
 
@@ -750,14 +762,11 @@ const filteredBorrows = computed(() => {
     filtered = myBorrows.value
   }
   
-  // 排序：借阅中排在前面，已归还排在后面，然后按时间日期排序
   return filtered.sort((a, b) => {
-    // 首先按状态排序，借阅中（0）排在前面，已归还（1）排在后面
     if (a.status !== b.status) {
       return a.status - b.status
     }
-    // 然后按借阅时间降序排序，最新的排在前面
-    return new Date(b.borrowTime).getTime() - new Date(a.borrowTime).getTime()
+    return new Date(b.borrow_time || b.borrowTime).getTime() - new Date(a.borrow_time || a.borrowTime).getTime()
   })
 })
 
@@ -766,12 +775,12 @@ const totalBorrows = computed(() => {
 })
 
 const avgBorrowDays = computed(() => {
-  const returnedBorrows = myBorrows.value.filter(record => record.status === 1 && record.returnTime)
+  const returnedBorrows = myBorrows.value.filter(record => record.status === 1 && (record.return_time || record.returnTime))
   if (returnedBorrows.length === 0) return 0
   
   const totalDays = returnedBorrows.reduce((sum, record) => {
-    const borrowDate = new Date(record.borrowTime)
-    const returnDate = new Date(record.returnTime)
+    const borrowDate = new Date(record.borrow_time || record.borrowTime)
+    const returnDate = new Date(record.return_time || record.returnTime)
     const diffDays = Math.ceil((returnDate.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
     return sum + diffDays
   }, 0)
@@ -790,7 +799,7 @@ const borrowRank = computed(() => {
 })
 
 // 图书分类
-import { CATEGORIES_WITH_ALL } from '../constants/categories'
+import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 const categories = ref(CATEGORIES_WITH_ALL)
 
 // 切换视图
@@ -817,7 +826,7 @@ const switchView = (view: string) => {
 const handleUserCommand = (command: string) => {
   if (command === 'logout') {
     userStore.logout()
-    currentView.value = 'home'
+    router.push('/login')
     ElMessage.success('已退出登录')
   } else if (command === 'profile') {
     if (!userStore.isLoggedIn) {
@@ -905,6 +914,7 @@ const fetchMyBorrows = async () => {
   if (!userStore.isLoggedIn) return
   try {
     const res: any = await request.get('/borrow/my')
+    console.log('My borrows raw data:', res.data)
     myBorrows.value = res.data
   } catch (error) {
     console.error(error)
@@ -973,6 +983,7 @@ const isOverdue = (borrowTime: string | undefined | null) => {
   const borrowDate = new Date(borrowTime)
   const now = new Date()
   const diffDays = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
+  console.log('isOverdue check - borrowTime:', borrowTime, 'diffDays:', diffDays, 'isOverdue:', diffDays > 30)
   return diffDays > 30
 }
 
@@ -1105,146 +1116,207 @@ const handleTwoFactorSetup = () => {
   twoFactorDialog.value = false
 }
 
-// 初始化图表
-const initCharts = () => {
-  console.log('开始初始化图表')
-  console.log('trendChartRef.value:', trendChartRef.value)
-  console.log('categoryChartRef.value:', categoryChartRef.value)
-  
-  // 初始化借阅趋势图表
-  if (trendChartRef.value) {
-    try {
-      trendChartInstance = echarts.init(trendChartRef.value)
-      console.log('借阅趋势图表初始化成功')
+// Dashboard Data
+const dashboardData = ref({
+  totalBooks: 0,
+  totalUsers: 0,
+  totalBorrows: 0,
+  pendingReturns: 0,
+  overdueCount: 0,
+  categoryData: [],
+  borrowTrend: []
+})
+
+const fetchDashboardData = async () => {
+  try {
+    const booksRes = await request.get('/books', { params: { page: 1, size: 1000 } })
+    
+    console.log('Books API Response:', booksRes);
+    console.log('My Borrows:', myBorrows.value);
+    
+    const formattedBorrowData = myBorrows.value.map((item: any) => ({
+      ...item,
+      borrowTime: item.borrow_time || item.borrowTime,
+      returnTime: item.return_time || item.returnTime,
+      bookId: item.book_id || item.bookId
+    }));
+    
+    const categoryMap: Record<string, number> = {};
+    formattedBorrowData.forEach((item: any) => {
+      const book = booksRes.data.records?.find((b: any) => b.id === item.bookId);
+      const category = book?.category || '其他';
+      categoryMap[category] = (categoryMap[category] || 0) + 1;
+    });
+    
+    const categoryData = Object.entries(categoryMap).map(([name, count]) => ({
+      name,
+      count
+    }));
+    
+    const borrowTrend = (() => {
+      const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+      const currentYear = new Date().getFullYear()
+      const monthCounts = new Array(12).fill(0)
       
-      const trendOption = {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: {
-            type: 'shadow'
-          }
-        },
-        grid: {
-          left: '3%',
-          right: '4%',
-          bottom: '3%',
-          containLabel: true
-        },
-        xAxis: [
-          {
-            type: 'category',
-            data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
-            axisLabel: {
-              color: '#666'
-            }
-          }
-        ],
-        yAxis: [
-          {
-            type: 'value',
-            axisLabel: {
-              color: '#666'
-            }
-          }
-        ],
-        series: [
-          {
-            name: '借阅量',
-            type: 'bar',
-            data: [2, 3, 5, 4, 6, 8, 7, 9, 10, 8, 12, 15],
-            itemStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                {
-                  offset: 0,
-                  color: '#FF7A2F'
-                },
-                {
-                  offset: 1,
-                  color: '#FFB77D'
-                }
-              ]),
-              borderRadius: [4, 4, 0, 0]
-            },
-            emphasis: {
-              itemStyle: {
-                shadowBlur: 10,
-                shadowOffsetX: 0,
-                shadowColor: 'rgba(255, 122, 47, 0.5)'
-              }
-            }
-          }
-        ]
-      }
+      formattedBorrowData.forEach((item: any) => {
+        const borrowDate = new Date(item.borrowTime)
+        if (borrowDate.getFullYear() === currentYear) {
+          const month = borrowDate.getMonth()
+          monthCounts[month]++
+        }
+      })
       
-      trendChartInstance.setOption(trendOption)
-      console.log('借阅趋势图表配置成功')
-    } catch (error) {
-      console.error('借阅趋势图表初始化失败:', error)
-    }
-  }
-  
-  // 初始化图书分类占比图表
-  if (categoryChartRef.value) {
-    try {
-      categoryChartInstance = echarts.init(categoryChartRef.value)
-      console.log('图书分类占比图表初始化成功')
-      
-      const categoryOption = {
-        tooltip: {
-          trigger: 'item'
-        },
-        legend: {
-          orient: 'vertical',
-          left: 'left',
-          textStyle: {
-            color: '#666'
-          }
-        },
-        series: [
-          {
-            name: '图书分类',
-            type: 'pie',
-            radius: '70%',
-            center: ['60%', '50%'],
-            data: [
-              { value: 12, name: '文学' },
-              { value: 8, name: '科技' },
-              { value: 5, name: '历史' },
-              { value: 6, name: '艺术' },
-              { value: 4, name: '教育' },
-              { value: 5, name: '其他' }
-            ],
-            emphasis: {
-              itemStyle: {
-                shadowBlur: 10,
-                shadowOffsetX: 0,
-                shadowColor: 'rgba(0, 0, 0, 0.5)'
-              }
-            },
-            itemStyle: {
-              borderRadius: 4,
-              borderColor: '#fff',
-              borderWidth: 2
-            },
-            color: [
-              '#FF7A2F',
-              '#FF9A4D',
-              '#FFB77D',
-              '#FFCEAA',
-              '#FFE4C7',
-              '#FFF6E5'
-            ]
-          }
-        ]
-      }
-      
-      categoryChartInstance.setOption(categoryOption)
-      console.log('图书分类占比图表配置成功')
-    } catch (error) {
-      console.error('图书分类占比图表初始化失败:', error)
-    }
+      return months.map((month, index) => ({
+        date: month,
+        count: monthCounts[index]
+      }))
+    })()
+    
+    console.log('Category Data:', categoryData);
+    console.log('Borrow Trend:', borrowTrend);
+    
+    dashboardData.value = {
+      totalBooks: booksRes.data.total || booksRes.data.records?.length || 0,
+      totalUsers: 0,
+      totalBorrows: formattedBorrowData.length,
+      pendingReturns: formattedBorrowData.filter((item: any) => item.status === 0).length,
+      overdueCount: formattedBorrowData.filter((item: any) => {
+        if (item.status === 0) {
+          const borrowDate = new Date(item.borrowTime);
+          const now = new Date();
+          const diffDays = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24));
+          return diffDays > 30;
+        }
+        return false;
+      }).length,
+      categoryData,
+      borrowTrend
+    };
+    
+    setTimeout(() => {
+      initCharts();
+    }, 100);
+  } catch (error) {
+    console.error('获取仪表盘数据失败:', error);
+    ElMessage.error('获取仪表盘数据失败');
   }
 }
+
+const refreshDashboard = () => {
+  fetchDashboardData()
+  ElMessage.success('数据已刷新')
+}
+
+const initCharts = () => {
+  // 初始化图书分类图表
+  if (categoryChartRef.value) {
+    if (categoryChartInstance) {
+      categoryChartInstance.dispose()
+    }
+    categoryChartInstance = echarts.init(categoryChartRef.value)
+    const categoryOption = {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow'
+        }
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: dashboardData.value.categoryData.map(item => item.name),
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      },
+      yAxis: {
+        type: 'value'
+      },
+      series: [
+        {
+          name: '图书数量',
+          type: 'bar',
+          data: dashboardData.value.categoryData.map(item => item.count),
+          itemStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              {
+                offset: 0,
+                color: '#409EFF'
+              },
+              {
+                offset: 1,
+                color: '#69c0ff'
+              }
+            ])
+          },
+          barWidth: '60%'
+        }
+      ]
+    }
+    categoryChartInstance.setOption(categoryOption)
+  }
+
+  // 初始化趋势图表
+  if (trendChartRef.value) {
+    if (trendChartInstance) {
+      trendChartInstance.dispose()
+    }
+    trendChartInstance = echarts.init(trendChartRef.value)
+    const trendOption = {
+      tooltip: {
+        trigger: 'axis'
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: dashboardData.value.borrowTrend.map(item => item.date)
+        },
+      yAxis: {
+        type: 'value'
+      },
+      series: [
+        {
+          name: '借阅量',
+          type: 'line',
+          stack: 'Total',
+          data: dashboardData.value.borrowTrend.map(item => item.count),
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              {
+                offset: 0,
+                color: 'rgba(64, 158, 255, 0.5)'
+              },
+              {
+                offset: 1,
+                color: 'rgba(64, 158, 255, 0.1)'
+              }
+            ])
+          },
+          lineStyle: {
+            color: '#409EFF'
+          },
+          itemStyle: {
+            color: '#409EFF'
+          }
+        }
+      ]
+    }
+    trendChartInstance.setOption(trendOption)
+  }
+}
+
 
 // 图表 resize 方法
 const handleResize = () => {
@@ -1259,12 +1331,15 @@ const destroyCharts = () => {
 }
 
 // 监听标签页切换，重新初始化图表
-watch(() => activeProfileTab.value, (newTab) => {
+watch(() => activeProfileTab.value, async (newTab) => {
   if (newTab === 'stats') {
-    // 切换到阅读统计标签页时，延迟初始化图表，确保DOM已渲染
+    if (myBorrows.value.length === 0) {
+      await fetchMyBorrows()
+    }
+    await fetchDashboardData()
     setTimeout(() => {
       initCharts()
-    }, 300)
+    }, 500)
   }
 })
 
@@ -1896,6 +1971,10 @@ body {
   background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%) !important;
 }
 
+.profile-view .shelf-section .shelf-card .shelf-status-bar.overdue {
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%) !important;
+}
+
 .profile-view .shelf-section .shelf-card .status-text {
   font-size: 14px !important;
   font-weight: 500 !important;
@@ -1981,6 +2060,10 @@ body {
 
 .profile-view .history-section .shelf-card .shelf-status-bar.returned {
   background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%) !important;
+}
+
+.profile-view .history-section .shelf-card .shelf-status-bar.overdue {
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%) !important;
 }
 
 .profile-view .history-section .shelf-card .status-text {

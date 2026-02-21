@@ -29,7 +29,7 @@
         </div>
       </div>
       <div class="notice-footer">
-        <el-button type="primary" size="large" @click="router.push('/')">开始借阅</el-button>
+        <el-button type="primary" size="large" @click="router.push('/home')">开始借阅</el-button>
       </div>
     </div>
   </div>

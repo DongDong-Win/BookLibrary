@@ -1,68 +1,68 @@
 <template>
   <div class="register-container">
-    <div class="register-content">
-      <div class="register-brand">
-        <div class="brand-icon">📚</div>
-        <h1 class="brand-title">淘书馆</h1>
-        <p class="brand-subtitle">发现知识的海洋</p>
+    <div class="register-left">
+      <div class="register-banner">
+        <div class="banner-content">
+          <h1 class="banner-title">欢迎来到淘书馆</h1>
+          <p class="banner-desc">开启您的阅读之旅</p>
+        </div>
       </div>
-      <el-card class="register-card">
-        <template #header>
+    </div>
+    
+    <div class="register-right">
+      <div class="register-form-wrapper">
+        <div class="register-header">
           <h2 class="register-title">用户注册</h2>
-        </template>
-        <el-form :model="form" :rules="rules" ref="formRef" label-width="0" size="large">
-          <el-form-item prop="username" class="input-item">
-            <div class="input-wrapper">
-              <el-icon class="input-icon"><User /></el-icon>
-              <el-input v-model="form.username" placeholder="3-20个字符，支持字母、数字、下划线" :prefix-icon="User" />
-            </div>
+          <p class="register-subtitle">创建您的账号，开始探索</p>
+        </div>
+        
+        <el-form :model="form" :rules="rules" ref="formRef" label-width="0">
+          <el-form-item prop="username" class="form-item">
+            <el-input v-model="form.username" placeholder="请输入用户名（3-20个字符）" :prefix-icon="User" />
           </el-form-item>
-          <el-form-item prop="phone" class="input-item">
-            <div class="input-wrapper">
-              <el-icon class="input-icon"><Message /></el-icon>
-              <el-input v-model="form.phone" placeholder="请输入手机号" :prefix-icon="Message" />
-            </div>
+          <el-form-item prop="phone" class="form-item">
+            <el-input v-model="form.phone" placeholder="请输入手机号" :prefix-icon="Phone" />
           </el-form-item>
-          <el-form-item prop="email" class="input-item">
-            <div class="input-wrapper">
-              <el-icon class="input-icon"><Message /></el-icon>
-              <el-input v-model="form.email" placeholder="请输入邮箱" :prefix-icon="Message" />
-            </div>
+          <el-form-item prop="email" class="form-item">
+            <el-input v-model="form.email" placeholder="请输入邮箱" :prefix-icon="Message" />
           </el-form-item>
-          <el-form-item prop="password" class="input-item">
-            <div class="input-wrapper">
-              <el-icon class="input-icon"><Lock /></el-icon>
-              <el-input v-model="form.password" type="password" placeholder="6-20个字符" show-password :prefix-icon="Lock" />
-            </div>
+          <el-form-item prop="password" class="form-item">
+            <el-input v-model="form.password" type="password" placeholder="请输入密码（6-20个字符）" show-password :prefix-icon="Lock" />
           </el-form-item>
-          <el-form-item prop="confirmPassword" class="input-item">
-            <div class="input-wrapper">
-              <el-icon class="input-icon"><Lock /></el-icon>
-              <el-input v-model="form.confirmPassword" type="password" placeholder="请再次输入密码" show-password :prefix-icon="Lock" />
-            </div>
+          <el-form-item prop="confirmPassword" class="form-item">
+            <el-input v-model="form.confirmPassword" type="password" placeholder="请再次输入密码" show-password :prefix-icon="Lock" />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="loading" @click="handleRegister" class="register-btn">立即注册</el-button>
           </el-form-item>
-          <div class="divider">
-            <span>其他注册方式</span>
+        </el-form>
+        
+        <div class="login-link">
+          <span>已有账号？</span>
+          <el-link type="primary" @click="goToLogin" class="login-btn">立即登录</el-link>
+        </div>
+        
+        <div class="third-party-register">
+          <div class="third-party-divider">
+            <span class="divider-text">其他注册方式</span>
           </div>
-          <div class="social-login">
-            <el-button circle @click="handleSocialRegister('wechat')" class="social-btn wechat">
-              <el-icon><ChatDotRound /></el-icon>
-            </el-button>
-            <el-button circle @click="handleSocialRegister('qq')" class="social-btn qq">
+          <div class="third-party-icons">
+            <el-button circle @click="handleSocialRegister('qq')" class="social-btn">
               <el-icon><Message /></el-icon>
             </el-button>
-            <el-button circle @click="handleSocialRegister('weibo')" class="social-btn weibo">
+            <el-button circle @click="handleSocialRegister('wechat')" class="social-btn">
+              <el-icon><ChatDotRound /></el-icon>
+            </el-button>
+            <el-button circle @click="handleSocialRegister('weibo')" class="social-btn">
               <el-icon><Reading /></el-icon>
             </el-button>
           </div>
-        </el-form>
-        <div class="login-link">
-          已有账号？<el-link type="primary" @click="goToLogin">立即登录</el-link>
         </div>
-      </el-card>
+        
+        <div class="copyright">
+          <p>© 2024 淘书馆 All Rights Reserved</p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -72,7 +72,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '../utils/request'
 import { ElMessage } from 'element-plus'
-import { User, Lock, Message, ChatDotRound, Reading } from '@element-plus/icons-vue'
+import { User, Lock, Message, ChatDotRound, Reading, Phone } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const formRef = ref()
@@ -182,257 +182,243 @@ const handleSocialRegister = (platform: string) => {
 .register-container {
   height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  background: linear-gradient(135deg, #FF7A2F 0%, #FFB84D 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;
   overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-.register-container::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,96C1248,75,1344,53,1392,42.7L1440,32L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
-  background-size: cover;
-}
-
-.register-content {
-  display: flex;
-  align-items: center;
-  gap: 80px;
-  position: relative;
-  z-index: 1;
-  max-width: 900px;
-  width: 100%;
-  padding: 0 40px;
-}
-
-.register-brand {
+.register-left {
   flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  opacity: 0.9;
+}
+
+.register-banner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(5px);
+}
+
+.banner-content {
   text-align: center;
   color: #fff;
-  animation: fadeInLeft 0.8s ease-out;
+  padding: 40px;
 }
 
-.brand-icon {
-  font-size: 80px;
-  margin-bottom: 20px;
-  animation: bounce 2s ease-in-out infinite;
-}
-
-.brand-title {
-  font-size: 42px;
+.banner-title {
+  font-size: 48px;
   font-weight: 700;
-  margin: 0 0 10px 0;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  margin-bottom: 20px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  animation: fadeInDown 1s ease-out;
 }
 
-.brand-subtitle {
-  font-size: 18px;
+.banner-desc {
+  font-size: 20px;
   opacity: 0.9;
-  margin: 0;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+  animation: fadeInUp 1s ease-out 0.3s both;
 }
 
-.register-card {
-  width: 480px;
-  border-radius: 20px;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(15px);
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  animation: fadeInRight 0.8s ease-out;
+.register-right {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  background: #fff;
+  position: relative;
 }
 
-.register-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+.register-form-wrapper {
+  width: 100%;
+  max-width: 420px;
+  padding: 50px 40px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  animation: fadeInRight 1s ease-out;
 }
 
-.register-card :deep(.el-card__header) {
-  background: linear-gradient(135deg, #FF7A2F 0%, #FFB84D 100%);
-  border-radius: 20px 20px 0 0;
-  border: none;
-  padding: 35px 30px;
+.register-header {
+  margin-bottom: 40px;
+  text-align: center;
 }
 
 .register-title {
-  text-align: center;
-  margin: 0;
-  color: #fff;
-  font-size: 24px;
-  font-weight: 600;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 10px;
 }
 
-.register-card :deep(.el-card__body) {
-  padding: 45px 30px;
+.register-subtitle {
+  font-size: 14px;
+  color: #666;
+  opacity: 0.8;
 }
 
-.input-item {
-  margin-bottom: 20px;
+.form-item {
+  margin-bottom: 25px;
 }
 
-.input-wrapper {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.form-item .el-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #e5e5e5;
   transition: all 0.3s ease;
 }
 
-.input-wrapper:hover {
-  box-shadow: 0 4px 12px rgba(255, 122, 47, 0.2);
+.form-item .el-input:hover {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
-.register-card :deep(.el-input__wrapper) {
-  border-radius: 12px;
+.form-item .el-input:focus-within {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.form-item .el-input__inner {
+  height: 50px;
+  border-radius: 10px;
+  padding: 0 20px;
+  font-size: 15px;
+  color: #333;
   border: none;
-  box-shadow: none;
-  background: rgba(255, 255, 255, 0.8);
 }
 
-.register-card :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 3px rgba(255, 122, 47, 0.2);
-  background: #fff;
-}
-
-.input-icon {
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #FF7A2F;
-  z-index: 1;
-}
-
-.register-card :deep(.el-input__prefix-inner) {
-  margin-right: 8px;
-}
-
-.register-card :deep(.el-input__prefix-inner .el-icon) {
-  color: #FF7A2F;
+.form-item .el-input__prefix {
+  color: #999;
+  font-size: 16px;
 }
 
 .register-btn {
   width: 100%;
   height: 50px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #FF7A2F 0%, #FFB84D 100%);
-  border: none;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  transition: all 0.4s ease;
-  box-shadow: 0 6px 20px rgba(255, 122, 47, 0.4);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 10px;
+  transition: all 0.3s ease;
   color: #fff;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .register-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(255, 122, 47, 0.5);
-  background: linear-gradient(135deg, #FF6A1F 0%, #FFA83D 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
 }
 
 .register-btn:active {
   transform: translateY(0);
-  box-shadow: 0 4px 15px rgba(255, 122, 47, 0.3);
-}
-
-.register-btn:loading {
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-.divider {
-  position: relative;
-  text-align: center;
-  margin: 30px 0;
-  color: #999;
-  font-size: 14px;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 40%;
-  height: 1px;
-  background: linear-gradient(to right, transparent, #e0e0e0, transparent);
-}
-
-.divider::before {
-  left: 0;
-}
-
-.divider::after {
-  right: 0;
-}
-
-.social-login {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 20px;
-}
-
-.social-btn {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  font-size: 20px;
-}
-
-.social-btn:hover {
-  transform: translateY(-3px) scale(1.1);
-}
-
-.social-btn.wechat {
-  background: #07C160;
-  border-color: #07C160;
-  color: #fff;
-}
-
-.social-btn.qq {
-  background: #12B7F5;
-  border-color: #12B7F5;
-  color: #fff;
-}
-
-.social-btn.weibo {
-  background: #E6162D;
-  border-color: #E6162D;
-  color: #fff;
 }
 
 .login-link {
   text-align: center;
-  margin-top: 30px;
-  color: #666;
+  margin: 30px 0;
   font-size: 14px;
+  color: #666;
 }
 
-.register-card :deep(.el-link) {
-  color: #FF7A2F;
+.login-btn {
+  font-weight: 600;
+  color: #667eea;
+  margin-left: 8px;
 }
 
-.register-card :deep(.el-link:hover) {
-  color: #FF6A1F;
+.login-btn:hover {
+  color: #764ba2;
 }
 
-/* 动画效果 */
-@keyframes fadeInLeft {
+.third-party-register {
+  margin-top: 30px;
+}
+
+.third-party-divider {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.third-party-divider::before,
+.third-party-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #f0f0f0;
+}
+
+.divider-text {
+  padding: 0 20px;
+  font-size: 13px;
+  color: #999;
+  font-weight: 500;
+}
+
+.third-party-icons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.social-btn {
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #666;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.social-btn:hover {
+  color: #667eea;
+  border-color: #667eea;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+}
+
+.copyright {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  margin-top: 40px;
+  opacity: 0.8;
+}
+
+@keyframes fadeInDown {
   from {
     opacity: 0;
-    transform: translateX(-50px);
+    transform: translateY(-30px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -447,65 +433,82 @@ const handleSocialRegister = (platform: string) => {
   }
 }
 
-@keyframes bounce {
-  0%, 20%, 50%, 80%, 100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-10px);
-  }
-  60% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .register-content {
+@media (max-width: 992px) {
+  .register-container {
     flex-direction: column;
-    gap: 40px;
-    padding: 0 20px;
   }
   
-  .register-brand {
-    animation: fadeInUp 0.8s ease-out;
-  }
-  
-  .register-card {
+  .register-left {
+    flex: none;
     width: 100%;
-    max-width: 400px;
-    animation: fadeInUp 0.8s ease-out 0.2s both;
+    height: 40vh;
+    min-height: 300px;
   }
   
-  .brand-title {
-    font-size: 32px;
+  .register-right {
+    flex: none;
+    width: 100%;
+    height: auto;
+    padding: 40px 20px;
   }
   
-  .brand-icon {
-    font-size: 60px;
+  .register-form-wrapper {
+    max-width: 100%;
+    padding: 40px 30px;
+  }
+  
+  .banner-title {
+    font-size: 36px;
+  }
+  
+  .banner-desc {
+    font-size: 18px;
   }
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+@media (max-width: 576px) {
+  .register-left {
+    height: 35vh;
+    min-height: 250px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  
+  .register-right {
+    padding: 30px 15px;
+  }
+  
+  .register-form-wrapper {
+    padding: 30px 20px;
+    box-shadow: none;
+  }
+  
+  .register-title {
+    font-size: 24px;
+  }
+  
+  .form-item {
+    margin-bottom: 20px;
+  }
+  
+  .form-item .el-input__inner {
+    height: 46px;
+    font-size: 14px;
+  }
+  
+  .register-btn {
+    height: 46px;
+    font-size: 15px;
+  }
+  
+  .login-link {
+    margin: 25px 0;
+  }
+  
+  .third-party-register {
+    margin-top: 25px;
+  }
+  
+  .copyright {
+    margin-top: 30px;
   }
 }
 </style>

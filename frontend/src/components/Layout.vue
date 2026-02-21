@@ -5,7 +5,7 @@
       <el-header class="nav-header">
         <div class="nav-content">
           <!-- logo部分开始 -->
-          <div class="logo" @click="router.push('/')">
+          <div class="logo" @click="router.push('/home')">
             <span class="logo-icon">📚</span>
             <span class="logo-text">淘书馆</span>
           </div>
@@ -75,6 +75,7 @@ const pageTitle = computed(() => route.query.tab || '默认标题')
 const handleUserCommand = (command: string) => {
   if (command === 'logout') {
     userStore.logout()
+    router.push('/login')
     ElMessage.success('已退出登录')
   } else if (command === 'profile') {
     router.push({

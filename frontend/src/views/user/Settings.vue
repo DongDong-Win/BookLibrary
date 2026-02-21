@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user'
+import { useUserStore } from '../../stores/user'
 import { ElMessage } from 'element-plus'
 import { ArrowDown, User, Setting, SwitchButton, View } from '@element-plus/icons-vue'
 
@@ -234,7 +234,7 @@ const phoneFormRef = ref(null)
 const handleUserCommand = (command: string) => {
   if (command === 'logout') {
     userStore.logout()
-    router.push('/')
+    router.push('/login')
     ElMessage.success('已退出登录')
   } else if (command === 'profile') {
     if (!userStore.isLoggedIn) {

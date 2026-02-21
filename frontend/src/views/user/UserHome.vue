@@ -31,11 +31,11 @@
                   </el-dropdown-item>
                   <!-- 账号设置 -->
                   <el-dropdown-item command="settings">
-                    <el-icon><Setting /></el-icon>账号设置
+                    <el-icon ><Setting /></el-icon>账号设置
                   </el-dropdown-item>
                   <!-- 退出登录 -->
                   <el-dropdown-item divided command="logout">
-                    <el-icon><SwitchButton /></el-icon>退出登录
+                    <el-icon @click="router.push('/login')"><SwitchButton /></el-icon>退出登录
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
@@ -102,7 +102,7 @@
           <div class="search-container">
             <input 
               v-model="searchKeyword" 
-              placeholder="搜索书名、作者或ISBN..." 
+              placeholder="搜索书名或作者..." 
               class="search-input"
               @focus="isSearchFocused = true"
               @blur="isSearchFocused = false"
@@ -213,20 +213,20 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '../stores/user'
-import request from '../utils/request'
+import { useUserStore } from '../../stores/user'
+import request from '../../utils/request'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Reading, User, Setting, SwitchButton, ArrowDown, CircleCheck, CircleClose, OfficeBuilding, Collection, Document, InfoFilled, Coin, Clock, ChatDotRound, Trophy, Lock, Message, Monitor, Notebook, View, CirclePlus } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
-import { CATEGORIES_WITH_ALL } from '../constants/categories'
+import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 
 // 引入轮播图
-import banner1 from '../assets/images/banner1.jpg'
-import banner2 from '../assets/images/banner2.jpg'
-import banner3 from '../assets/images/banner3.jpg'
-import banner4 from '../assets/images/banner4.jpg'
-import banner5 from '../assets/images/banner5.jpg'
-import banner6 from '../assets/images/banner6.jpg'
+import banner1 from '../../assets/images/banner1.jpg'
+import banner2 from '../../assets/images/banner2.jpg'
+import banner3 from '../../assets/images/banner3.jpg'
+import banner4 from '../../assets/images/banner4.jpg'
+import banner5 from '../../assets/images/banner5.jpg'
+import banner6 from '../../assets/images/banner6.jpg'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -474,7 +474,7 @@ const borrowRank = computed(() => {
 })
 
 // 图书分类
-import { CATEGORIES_WITH_ALL } from '../constants/categories'
+import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 const categories = ref(CATEGORIES_WITH_ALL)
 
 // 切换视图
@@ -500,7 +500,7 @@ const switchView = (view: string) => {
 const handleUserCommand = (command: string) => {
   if (command === 'logout') {
     userStore.logout()
-    currentView.value = 'home'
+    router.push('/login')
     ElMessage.success('已退出登录')
   } else if (command === 'profile') {
     if (!userStore.isLoggedIn) {

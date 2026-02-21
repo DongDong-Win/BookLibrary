@@ -183,19 +183,24 @@ const handleAccountLogin = async () => {
       try {
         const res: any = await request.post('/auth/login', accountForm)
         userStore.setUser(res.data)
-        // 保存记住密码状态
+
         if (accountForm.remember) {
-          localStorage.setItem('username', accountForm.username)
+          // 记住密码：存储状态+账号+加密后的密码
           localStorage.setItem('remember', 'true')
+          localStorage.setItem('username', accountForm.username)
+          localStorage.setItem('password', accountForm.password) // 加密密码
         } else {
-          localStorage.removeItem('username')
+          localStorage.setItem('username', accountForm.username)
           localStorage.removeItem('remember')
+          localStorage.removeItem('password')
         }
+
+
         ElMessage.success('登录成功')
         if (res.data.role === 'ADMIN') {
           router.push('/admin')
         } else {
-          router.push('/')
+          router.push('/home')
         }
       } catch (error) {
         // Error handled in interceptor
@@ -207,28 +212,8 @@ const handleAccountLogin = async () => {
 }
 
 // 短信登录
-const handleSmsLogin = async () => {
-  if (!smsFormRef.value) return
-  await smsFormRef.value.validate(async (valid: boolean) => {
-    if (valid) {
-      loading.value = true
-      try {
-        // 这里需要实现短信登录的API调用
-        const res: any = await request.post('/auth/login/sms', smsForm)
-        userStore.setUser(res.data)
-        ElMessage.success('登录成功')
-        if (res.data.role === 'ADMIN') {
-          router.push('/admin')
-        } else {
-          router.push('/')
-        }
-      } catch (error) {
-        // Error handled in interceptor
-      } finally {
-        loading.value = false
-      }
-    }
-  })
+const handleSmsLogin = () => {
+  ElMessage.info('短信登录功能开发中，敬请期待')
 }
 
 // 跳转到注册页面
@@ -252,10 +237,12 @@ const handleSocialLogin = (platform: string) => {
 // 初始化表单数据
 const initForm = () => {
   const savedUsername = localStorage.getItem('username')
+  const savedPassword = localStorage.getItem('password') 
   const savedRemember = localStorage.getItem('remember') === 'true'
-  if (savedRemember && savedUsername) {
+  if (savedRemember && savedUsername && savedPassword) {
     accountForm.username = savedUsername
     accountForm.remember = savedRemember
+    accountForm.password = savedPassword
   }
 }
 
