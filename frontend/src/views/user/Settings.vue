@@ -330,157 +330,47 @@ const handleTwoFactorSetup = () => {
 </script>
 
 <style scoped>
-/* 全局样式重置 */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+.settings-view {
+  min-height: 500px;
 }
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #f5f7fa;
-  color: #333;
-  line-height: 1.6;
-}
-
-/* 应用容器 */
-.app-container {
-  min-height: 100vh;
-  background-color: #f5f7fa;
-}
-
-/* 顶部导航栏 */
-.nav-header {
-  background: #1890ff;
-  height: 80px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  border-radius: 0 0 20px 20px;
-}
-
-.nav-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-size: 36px;
-  font-weight: 800;
-  color: #fff;
-}
-
-.logo-icon { margin-right: 12px; }
-
-/* 登录按钮样式 */
-.login-btn {
-  background: #fff;
-  color: #1890ff;
-  border: none;
-  padding: 8px 24px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.login-btn:hover {
-  background: rgba(255, 255, 255, 0.9);
-  transform: translateY(-2px);
-}
-
-.user-profile-trigger {
-  color: #fff;
-}
-
-.username {
-  color: #fff;
-  margin-right: 8px;
-}
-
-/* 用户区域 */
-.user-profile-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 20px;
-  transition: background 0.2s;
-}
-
-.user-profile-trigger:hover {
-  background: #f0f0f0;
-}
-
-.username {
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-}
-
-.guest-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.login-text-btn {
-  background: transparent;
-  border: 1px solid #1890ff;
-  color: #fff;
-  cursor: pointer;
-  font-size: 14px;
-  padding: 8px 16px;
-  border-radius: 20px;
-  transition: all 0.3s;
-}
-
-.login-text-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* 内容通用 */
-.content-wrapper {
-  max-width: 1200px;
-  margin: 0 auto 40px;
-  padding: 0 20px;
+.settings-header {
+  margin-bottom: 30px;
 }
 
 .section-title {
   font-size: 24px;
   font-weight: 700;
   color: #333;
-  margin-bottom: 30px;
+  margin-bottom: 0;
   text-align: center;
+  position: relative;
+  padding-left: 12px;
 }
 
-/* 设置页面样式 */
-.settings-view {
-  min-height: 500px;
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -8px;
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
 }
 
 .settings-card {
   background: #fff;
-  border-radius: 12px;
-  padding: 30px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
 }
 
 .settings-section {
   margin-bottom: 40px;
   padding-bottom: 30px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .settings-section:last-child {
@@ -493,17 +383,50 @@ body {
   font-size: 18px;
   font-weight: 600;
   color: #333;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  position: relative;
+  padding-left: 16px;
+}
+
+.settings-section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
 }
 
 .settings-form {
   max-width: 600px;
 }
 
+.settings-form :deep(.el-input__wrapper) {
+  border-radius: 12px;
+}
+
+.settings-form :deep(.el-form-item__label) {
+  font-weight: 500;
+  color: #555;
+}
+
+.settings-form :deep(.el-button--primary) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-weight: 500;
+}
+
 .two-factor-setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 20px;
+  background: rgba(102, 126, 234, 0.04);
+  border-radius: 16px;
   margin-bottom: 20px;
 }
 
@@ -514,21 +437,26 @@ body {
 .setting-info p {
   color: #666;
   margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-/* 两步验证设置弹窗 */
 .two-factor-setup {
   padding: 20px 0;
 }
 
 .setup-step {
   margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(102, 126, 234, 0.04);
+  border-radius: 16px;
 }
 
 .setup-step h3 {
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 15px;
+  color: #333;
 }
 
 .setup-step p {
@@ -549,19 +477,20 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f5f7fa;
-  border-radius: 8px;
+  background: rgba(102, 126, 234, 0.08);
+  border-radius: 16px;
+  border: 2px dashed rgba(102, 126, 234, 0.3);
 }
 
 .qr-icon {
   font-size: 48px;
-  color: #999;
+  color: #667eea;
   margin-bottom: 10px;
 }
 
 .qr-code-placeholder p {
   margin: 0;
-  color: #999;
+  color: #667eea;
   font-size: 14px;
 }
 
@@ -573,6 +502,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 10px;
+  color: #333;
 }
 
 .backup-tip {
@@ -588,10 +518,69 @@ body {
 }
 
 .backup-code {
-  background: #f0f0f0;
-  color: #333;
-  padding: 6px 12px;
-  border-radius: 4px;
+  background: rgba(102, 126, 234, 0.08);
+  color: #667eea;
+  padding: 8px 16px;
+  border-radius: 8px;
   font-size: 14px;
+  font-weight: 500;
+  border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+:deep(.el-dialog) {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+:deep(.el-dialog__header) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px 24px;
+  margin: 0;
+}
+
+:deep(.el-dialog__title) {
+  color: #fff;
+  font-weight: 600;
+}
+
+:deep(.el-dialog__headerbtn .el-dialog__close) {
+  color: #fff;
+}
+
+:deep(.el-dialog__body) {
+  padding: 24px;
+}
+
+:deep(.el-dialog__footer) {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+:deep(.el-switch.is-checked .el-switch__core) {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+}
+
+@media (max-width: 768px) {
+  .settings-card {
+    padding: 24px;
+  }
+  
+  .settings-form {
+    max-width: 100%;
+  }
+  
+  .qr-code-section {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .backup-codes {
+    text-align: center;
+  }
+  
+  .code-list {
+    justify-content: center;
+  }
 }
 </style>

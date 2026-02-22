@@ -96,13 +96,33 @@ const handleUserCommand = (command: string) => {
 </script>
 
 <style scoped>
+.common-layout {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f0f5ff 0%, #f5f7fa 50%, #fff 100%);
+  position: relative;
+}
+
+.common-layout::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  z-index: 0;
+  border-radius: 0 0 50% 50% / 0 0 30px 30px;
+}
+
 .nav-header {
-  background: #fff;
-  height: 64px;
+  background: transparent;
+  height: 80px;
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  backdrop-filter: blur(10px);
+  background: rgba(102, 126, 234, 0.95);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
   padding: 0;
 }
 
@@ -113,20 +133,35 @@ const handleUserCommand = (command: string) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 30px;
 }
 
 .logo {
   display: flex;
   align-items: center;
   cursor: pointer;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
-  color: #667eea;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.02);
 }
 
 .logo-icon {
-  margin-right: 8px;
+  margin-right: 10px;
+  font-size: 32px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.logo-text {
+  background: linear-gradient(90deg, #fff 0%, #e0e7ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
 }
 
 .main-nav {
@@ -137,19 +172,19 @@ const handleUserCommand = (command: string) => {
 .nav-item {
   font-size: 16px;
   font-weight: 500;
-  color: #333;
+  color: rgba(255, 255, 255, 0.9);
   padding: 8px 0;
   position: relative;
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .nav-item:hover {
-  color: #667eea;
+  color: #fff;
 }
 
 .nav-item.active {
-  color: #667eea;
+  color: #fff;
 }
 
 .nav-item.active::after {
@@ -160,54 +195,57 @@ const handleUserCommand = (command: string) => {
   transform: translateX(-50%);
   width: 20px;
   height: 3px;
-  background: #667eea;
+  background: #fff;
   border-radius: 2px;
 }
 
 .user-profile-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 20px;
-  transition: background 0.2s;
+  padding: 6px 12px;
+  border-radius: 25px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .user-profile-trigger:hover {
-  background: #f0f0f0;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .username {
   font-size: 14px;
   font-weight: 500;
-  color: #333;
+  color: #fff;
 }
 
 .login-btn {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: rgba(255, 255, 255, 0.95);
+  color: #667eea;
   border: none;
-  padding: 8px 20px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
+  padding: 10px 28px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .login-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
 .el-header {
   padding: 0;
 }
 
-.common-layout {
-  min-height: 100vh;
-  background-color: #f5f7fa;
+.el-main {
+  position: relative;
+  z-index: 1;
+  padding-top: 20px;
 }
 </style>
