@@ -9,23 +9,26 @@ export const useUserStore = defineStore('user', () => {
   const email = ref(localStorage.getItem('email') || '')
   const phone = ref(localStorage.getItem('phone') || '')
   const registerTime = ref(localStorage.getItem('registerTime') || '')
+  const userId = ref(localStorage.getItem('userId') || '')
 
   const isLoggedIn = computed(() => !!token.value)
   const isAdmin = computed(() => role.value === 'ADMIN')
 
-  function setUser(data: { token: string; role: string; username: string; email?: string; phone?: string; registerTime?: string }) {
+  function setUser(data: { token: string; role: string; username: string; email?: string; phone?: string; registerTime?: string; userId?: string }) {
     token.value = data.token
     role.value = data.role
     username.value = data.username
     email.value = data.email || ''
     phone.value = data.phone || ''
     registerTime.value = data.registerTime || ''
+    userId.value = data.userId || ''
     localStorage.setItem('token', data.token)
     localStorage.setItem('role', data.role)
     localStorage.setItem('username', data.username)
     if (data.email) localStorage.setItem('email', data.email)
     if (data.phone) localStorage.setItem('phone', data.phone)
     if (data.registerTime) localStorage.setItem('registerTime', data.registerTime)
+    if (data.userId) localStorage.setItem('userId', data.userId)
   }
 
   function logout() {
@@ -35,13 +38,15 @@ export const useUserStore = defineStore('user', () => {
     email.value = ''
     phone.value = ''
     registerTime.value = ''
+    userId.value = ''
     localStorage.removeItem('token')
     localStorage.removeItem('role')
     localStorage.removeItem('username')
     localStorage.removeItem('email')
     localStorage.removeItem('phone')
     localStorage.removeItem('registerTime')
+    localStorage.removeItem('userId')
   }
 
-  return { token, role, username, email, phone, registerTime, isLoggedIn, isAdmin, setUser, logout }
+  return { token, role, username, email, phone, registerTime, userId, isLoggedIn, isAdmin, setUser, logout }
 })

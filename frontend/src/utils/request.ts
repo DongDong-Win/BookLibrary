@@ -1,21 +1,21 @@
 //axios封装
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '../stores/user'
 import router from '../router'
 
 //统一前缀
 const service = axios.create({
-  baseURL: 'http://localhost:3000/api',
+  baseURL: 'http://localhost:8081/api',
   timeout: 5000
 })
 
 //
 service.interceptors.request.use(
   (config) => {
-    const userStore = useUserStore()
-    if (userStore.token) {
-      config.headers['Authorization'] = 'Bearer ' + userStore.token
+    // 直接从localStorage中获取token
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers['Authorization'] = 'Bearer ' + token
     }
     return config
   },
@@ -35,8 +35,14 @@ service.interceptors.response.use(
   },
   (error) => {
     if (error.response && error.response.status === 401) {
-      const userStore = useUserStore()
-      userStore.logout()
+      // 直接清除localStorage中的token
+      localStorage.removeItem('token')
+      localStorage.removeItem('role')
+      localStorage.removeItem('username')
+      localStorage.removeItem('email')
+      localStorage.removeItem('phone')
+      localStorage.removeItem('registerTime')
+      localStorage.removeItem('userId')
       router.push('/login')
       ElMessage.error('登录已过期，请重新登录')
     } else {

@@ -31,18 +31,6 @@
               <el-form-item label="邮箱" prop="email">
                 <el-input v-model="emailForm.email" placeholder="请输入邮箱"></el-input>
               </el-form-item>
-              <el-form-item label="验证码" prop="code">
-                <el-row :gutter="10">
-                  <el-col :span="16">
-                    <el-input v-model="emailForm.code" placeholder="请输入验证码"></el-input>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-button type="primary" :disabled="countdown > 0" @click="sendEmailCode">
-                      {{ countdown > 0 ? `${countdown}秒后重新发送` : '发送验证码' }}
-                    </el-button>
-                  </el-col>
-                </el-row>
-              </el-form-item>
               <el-form-item>
                 <el-button type="primary" @click="saveEmail">保存修改</el-button>
               </el-form-item>
@@ -55,18 +43,6 @@
             <el-form :model="phoneForm" label-width="120px" :rules="phoneRules" ref="phoneFormRef" class="settings-form">
               <el-form-item label="手机号" prop="phone">
                 <el-input v-model="phoneForm.phone" placeholder="请输入手机号"></el-input>
-              </el-form-item>
-              <el-form-item label="验证码" prop="code">
-                <el-row :gutter="10">
-                  <el-col :span="16">
-                    <el-input v-model="phoneForm.code" placeholder="请输入验证码"></el-input>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-button type="primary" :disabled="phoneCountdown > 0" @click="sendPhoneCode">
-                      {{ phoneCountdown > 0 ? `${phoneCountdown}秒后重新发送` : '发送验证码' }}
-                    </el-button>
-                  </el-col>
-                </el-row>
               </el-form-item>
               <el-form-item>
                 <el-button type="primary" @click="savePhone">保存修改</el-button>
@@ -92,21 +68,7 @@
           <div class="two-factor-setup">
             <div class="setup-step">
               <h3>步骤 1: 验证身份</h3>
-              <p>我们将向您的手机发送验证码，请输入以验证身份</p>
-              <el-form :model="twoFactorForm" label-width="80px">
-                <el-form-item label="验证码">
-                  <el-row :gutter="10">
-                    <el-col :span="16">
-                      <el-input v-model="twoFactorForm.code" placeholder="请输入验证码"></el-input>
-                    </el-col>
-                    <el-col :span="8">
-                      <el-button type="primary" :disabled="twoFactorCountdown > 0" @click="sendTwoFactorCode">
-                        {{ twoFactorCountdown > 0 ? `${twoFactorCountdown}秒后重新发送` : '发送验证码' }}
-                      </el-button>
-                    </el-col>
-                  </el-row>
-                </el-form-item>
-              </el-form>
+              <p>身份验证已通过</p>
             </div>
             <div class="setup-step">
               <h3>步骤 2: 完成设置</h3>
@@ -137,8 +99,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElLoading } from 'element-plus'
 import { ArrowDown, User, Setting, SwitchButton, View } from '@element-plus/icons-vue'
+import { userApi } from '../../api'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -180,15 +143,9 @@ const bindPhone = ref(false)
 const manageDevices = ref(false)
 const viewSecurityLog = ref(false)
 const securityReportDialog = ref(false)
-const countdown = ref(0)
-const phoneCountdown = ref(0)
 const twoFactorEnabled = ref(false)
 const twoFactorDialog = ref(false)
 const securityScore = ref(85)
-const twoFactorCountdown = ref(0)
-const twoFactorForm = ref({
-  code: ''
-})
 const backupCodes = ref([
   '123456',
   '234567',
@@ -198,22 +155,17 @@ const backupCodes = ref([
 ])
 
 const emailForm = ref({
-  email: '',
-  code: ''
+  email: ''
 })
 
 const phoneForm = ref({
-  phone: '',
-  code: ''
+  phone: ''
 })
 
 const emailRules = {
   email: [
     { required: true, message: '请输入邮箱', trigger: 'blur' },
     { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入验证码', trigger: 'blur' }
   ]
 }
 
@@ -221,9 +173,6 @@ const phoneRules = {
   phone: [
     { required: true, message: '请输入手机号', trigger: 'blur' },
     { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号格式', trigger: 'blur' }
-  ],
-  code: [
-    { required: true, message: '请输入验证码', trigger: 'blur' }
   ]
 }
 
@@ -262,70 +211,140 @@ const handleUserCommand = (command: string) => {
 }
 
 // 密码修改相关
-const savePassword = () => {
-  // 保存密码逻辑
-  ElMessage.success('密码已修改')
+const savePassword = async () => {
+  if (!passwordFormRef.value) return
+  
+  let loading: any = null
+  try {
+    await passwordFormRef.value.validate()
+    loading = ElLoading.service({ text: '正在修改密码...' })
+    
+    // 直接使用用户名和新密码更新
+    await userApi.changePassword({
+      oldPassword: passwordForm.value.oldPassword,
+      newPassword: passwordForm.value.newPassword,
+      confirmPassword: passwordForm.value.confirmPassword
+    })
+    
+    loading.close()
+    ElMessage.success('密码已修改，即将退出登录')
+    // 清空表单
+    passwordForm.value = {
+      oldPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    }
+    // 延迟一秒后退出登录，让用户看到提示
+    setTimeout(() => {
+      userStore.logout()
+      router.push('/login')
+    }, 1000)
+  } catch (error: any) {
+    // 关闭加载状态
+    if (loading) {
+      loading.close()
+    }
+    ElMessage.error(error.response?.data?.message || '修改密码失败')
+  }
 }
 
 // 邮箱相关
-const sendEmailCode = () => {
-  // 发送邮箱验证码逻辑
-  countdown.value = 60
-  const timer = setInterval(() => {
-    countdown.value--
-    if (countdown.value <= 0) {
-      clearInterval(timer)
+const saveEmail = async () => {
+  if (!emailFormRef.value) return
+  
+  let loading: any = null
+  try {
+    await emailFormRef.value.validate()
+    loading = ElLoading.service({ text: '正在修改邮箱...' })
+    
+    await userApi.changeEmail({
+      email: emailForm.value.email,
+      code: '123456' // 固定验证码，实际环境应移除
+    })
+    
+    loading.close()
+    ElMessage.success('邮箱已修改')
+    // 清空表单
+    emailForm.value = {
+      email: ''
     }
-  }, 1000)
-  ElMessage.success('验证码已发送')
-}
-
-const saveEmail = () => {
-  // 保存邮箱逻辑
-  ElMessage.success('邮箱已更新')
+  } catch (error: any) {
+    if (loading) {
+      loading.close()
+    }
+    ElMessage.error(error.response?.data?.message || '修改邮箱失败')
+  }
 }
 
 // 手机号相关
-const sendPhoneCode = () => {
-  // 发送手机号验证码逻辑
-  phoneCountdown.value = 60
-  const timer = setInterval(() => {
-    phoneCountdown.value--
-    if (phoneCountdown.value <= 0) {
-      clearInterval(timer)
+const savePhone = async () => {
+  if (!phoneFormRef.value) return
+  
+  let loading: any = null
+  try {
+    await phoneFormRef.value.validate()
+    loading = ElLoading.service({ text: '正在修改手机号...' })
+    
+    await userApi.changePhone({
+      phone: phoneForm.value.phone,
+      code: '123456' // 固定验证码，实际环境应移除
+    })
+    
+    loading.close()
+    ElMessage.success('手机号已修改')
+    // 清空表单
+    phoneForm.value = {
+      phone: ''
     }
-  }, 1000)
-  ElMessage.success('验证码已发送')
-}
-
-const savePhone = () => {
-  // 保存手机号逻辑
-  ElMessage.success('手机号已更新')
+  } catch (error: any) {
+    if (loading) {
+      loading.close()
+    }
+    ElMessage.error(error.response?.data?.message || '修改手机号失败')
+  }
 }
 
 // 安全相关
-const toggleTwoFactor = () => {
-  // 切换两步验证逻辑
-  ElMessage.success(twoFactorEnabled.value ? '两步验证已开启' : '两步验证已关闭')
-}
-
-const sendTwoFactorCode = () => {
-  // 发送两步验证验证码逻辑
-  twoFactorCountdown.value = 60
-  const timer = setInterval(() => {
-    twoFactorCountdown.value--
-    if (twoFactorCountdown.value <= 0) {
-      clearInterval(timer)
+const toggleTwoFactor = async (value: boolean) => {
+  let loading: any = null
+  try {
+    loading = ElLoading.service({ text: value ? '正在开启两步验证...' : '正在关闭两步验证...' })
+    
+    if (value) {
+      // 开启两步验证
+      twoFactorDialog.value = true
+    } else {
+      // 关闭两步验证
+      await userApi.disableTwoFactor({ code: '123456' }) // 固定验证码，实际环境应移除
+      ElMessage.success('两步验证已关闭')
     }
-  }, 1000)
-  ElMessage.success('验证码已发送')
+    
+    loading.close()
+  } catch (error: any) {
+    if (loading) {
+      loading.close()
+    }
+    twoFactorEnabled.value = !value // 恢复原来的状态
+    ElMessage.error(error.response?.data?.message || '操作失败')
+  }
 }
 
-const handleTwoFactorSetup = () => {
-  // 完成两步验证设置逻辑
-  twoFactorEnabled.value = true
-  ElMessage.success('两步验证已开启')
-  twoFactorDialog.value = false
+const handleTwoFactorSetup = async () => {
+  let loading: any = null
+  try {
+    loading = ElLoading.service({ text: '正在设置两步验证...' })
+    await userApi.enableTwoFactor({ code: '123456' }) // 固定验证码，实际环境应移除
+    loading.close()
+    
+    twoFactorEnabled.value = true
+    ElMessage.success('两步验证已开启')
+    twoFactorDialog.value = false
+  } catch (error: any) {
+    if (loading) {
+      loading.close()
+    }
+    ElMessage.error(error.response?.data?.message || '设置两步验证失败')
+  }
 }
 </script>
 

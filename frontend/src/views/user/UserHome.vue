@@ -3,55 +3,8 @@
     <!-- 回到顶部 -->
     <el-backtop :right="50" :bottom="50" />
     <!-- 顶部导航栏 -->
-    <header class="nav-header">
-      <div class="nav-content">
-        <!-- Logo -->
-        <div class="logo" @click="switchView('home')">
-          <span class="logo-icon">📚</span>
-          <span class="logo-text">淘书馆</span>
-        </div>
+    <NavBar />
 
-        <!-- 右侧登录按钮 -->
-        <div class="user-actions">
-          <!-- 已登录状态 -->
-          <template v-if="userStore.isLoggedIn">
-            <el-dropdown trigger="click" @command="handleUserCommand">
-              <div class="user-profile-trigger">
-                <el-avatar :size="32" class="user-avatar" :style="{ backgroundColor: '#fff' }">
-                  {{ userStore.username.charAt(0).toUpperCase() }}
-                </el-avatar>
-                <span class="username">{{ userStore.username }}</span>
-                <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-              </div>
-              <template #dropdown>
-                <el-dropdown-menu class="custom-dropdown">
-                  <!-- 个人中心 -->
-                  <el-dropdown-item command="profile">
-                    <el-icon><User /></el-icon>个人中心
-                  </el-dropdown-item>
-                  <!-- 账号设置 -->
-                  <el-dropdown-item command="settings">
-                    <el-icon ><Setting /></el-icon>账号设置
-                  </el-dropdown-item>
-                  <!-- 退出登录 -->
-                  <el-dropdown-item divided command="logout">
-                    <el-icon @click="router.push('/login')"><SwitchButton /></el-icon>退出登录
-                  </el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </template>
-          <!-- 未登录状态 -->
-          <template v-else>
-            <div class="guest-actions">
-              <button class="login-btn" @click="router.push('/login')">
-                登录
-              </button>
-            </div>
-          </template>
-        </div>
-      </div>
-    </header>
 
       <!-- 主内容区 -->
       <main class="main-body">
@@ -134,31 +87,18 @@
         <div class="content-wrapper">
           <div class="book-grid">
             <div v-for="book in bookList" :key="book.id" class="book-card-wrapper">
-              <div class="book-card" @click="handleCardClick(book)">
-                <div class="book-cover" :style="{ background: getCoverGradient(book.id) }">
-                  <span class="book-cover-text">{{ book.title.charAt(0) }}</span>
-                </div>
-                
-                <div class="book-info">
-                  <h3 class="book-title">{{ book.title }}</h3>
-                  <div class="book-meta">
-                    <span class="author">{{ book.author }}</span>
-                  </div>
-                  
-                <div class="book-footer">
-                      <el-tag :type="book.inventory > 0 ? 'success' : 'danger'" size="small">
-                        {{ book.inventory > 0 ? '可借阅' : '已借完' }}
-                      </el-tag>
-                      <button 
-                        class="borrow-btn" 
-                        :class="{ disabled: book.inventory <= 0 }"
-                        @click.stop="handleBorrow(book)"
-                      >
-                        {{ book.inventory > 0 ? '借阅' : '缺货中' }}
-                      </button>
-                    </div>
-                </div>
-              </div>
+              <BookCard 
+                :book="{
+                  id: book.id,
+                  title: book.title,
+                  author: book.author,
+                  category: book.category,
+                  price: book.price || 0,
+                  available: book.inventory > 0
+                }" 
+                @borrow="handleBookCardBorrow"
+                @click="() => handleCardClick(book)"
+              />
             </div>
           </div>
 
@@ -175,7 +115,7 @@
         </div>
       </div>
         <!-- 图书详情弹窗 -->
-        <el-dialog v-model="showBookDetail" :title="selectedBook?.title" width="500px" class="book-detail-dialog">
+        <el-dialog v-model="showBookDetail" :title="selectedBook?.title" width="550px" class="book-detail-dialog">
           <div v-if="selectedBook" class="book-detail-content">
             <div class="detail-header">
               <div class="detail-cover" :style="{ background: getCoverGradient(selectedBook.id) }">
@@ -191,6 +131,10 @@
                 <div class="detail-status" :class="{ 'status-available': selectedBook.inventory > 0, 'status-empty': selectedBook.inventory <= 0 }">
                   {{ selectedBook.inventory > 0 ? '可借阅' : '已借完' }}
                 </div>
+                <div class="detail-price" v-if="selectedBook.price">
+                  <el-icon><Coin /></el-icon>
+                  <span>{{ selectedBook.price }} 元</span>
+                </div>
               </div>
             </div>
             <div class="detail-description" v-if="selectedBook.description">
@@ -199,8 +143,8 @@
             </div>
           </div>
           <template #footer>
-            <el-button @click="showBookDetail = false">关闭</el-button>
-            <el-button type="primary" :disabled="selectedBook?.inventory <= 0" @click="handleBorrowFromDetail">
+            <el-button @click="showBookDetail = false" class="dialog-button">关闭</el-button>
+            <el-button type="primary" :disabled="selectedBook?.inventory <= 0" @click="handleBorrowFromDetail" class="dialog-button primary">
               {{ selectedBook?.inventory > 0 ? '立即借阅' : '暂时无法借阅' }}
             </el-button>
           </template>
@@ -215,10 +159,13 @@ import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
 import request from '../../utils/request'
+import { formatDate, isOverdue, getCoverGradient } from '../../utils/common'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Reading, User, Setting, SwitchButton, ArrowDown, CircleCheck, CircleClose, OfficeBuilding, Collection, Document, InfoFilled, Coin, Clock, ChatDotRound, Trophy, Lock, Message, Monitor, Notebook, View, CirclePlus } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import { CATEGORIES_WITH_ALL } from '../../constants/categories'
+import NavBar from '../../components/NavBar.vue'
+import BookCard from '../../components/BookCard.vue'
 
 // 引入轮播图
 import banner1 from '../../assets/images/banner1.jpg'
@@ -427,21 +374,41 @@ const filteredBorrows = computed(() => {
   if (borrowFilter.value === 'all') {
     filtered = myBorrows.value
   } else if (borrowFilter.value === 'borrowing') {
-    filtered = myBorrows.value.filter(record => record.status === 0)
+    filtered = myBorrows.value.filter(record => record.status === 0 && !isOverdue(record.borrowTime))
+  } else if (borrowFilter.value === 'overdue') {
+    filtered = myBorrows.value.filter(record => record.status === 0 && isOverdue(record.borrowTime))
   } else if (borrowFilter.value === 'returned') {
     filtered = myBorrows.value.filter(record => record.status === 1)
   } else {
     filtered = myBorrows.value
   }
   
-  // 排序：借阅中排在前面，已归还排在后面，然后按时间日期排序
+  // 应用搜索
+  if (shelfSearchKeyword.value) {
+    const keyword = shelfSearchKeyword.value.toLowerCase()
+    filtered = filtered.filter(record => 
+      record.bookTitle.toLowerCase().includes(keyword)
+    )
+  }
+  
+  // 应用排序
   return filtered.sort((a, b) => {
     // 首先按状态排序，借阅中（0）排在前面，已归还（1）排在后面
     if (a.status !== b.status) {
       return a.status - b.status
     }
-    // 然后按借阅时间降序排序，最新的排在前面
-    return new Date(b.borrowTime).getTime() - new Date(a.borrowTime).getTime()
+    
+    // 然后按指定字段排序
+    if (shelfSortBy.value === 'borrowTime') {
+      const timeA = new Date(a.borrowTime).getTime()
+      const timeB = new Date(b.borrowTime).getTime()
+      return shelfSortOrder.value === 'asc' ? timeA - timeB : timeB - timeA
+    } else if (shelfSortBy.value === 'title') {
+      const titleCompare = a.bookTitle.localeCompare(b.bookTitle, 'zh-CN', { sensitivity: 'base' })
+      return shelfSortOrder.value === 'asc' ? titleCompare : -titleCompare
+    }
+    
+    return 0
   })
 })
 
@@ -477,6 +444,11 @@ const borrowRank = computed(() => {
 import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 const categories = ref(CATEGORIES_WITH_ALL)
 
+// 书架搜索和排序
+const shelfSearchKeyword = ref('')
+const shelfSortBy = ref('borrowTime') // borrowTime, title
+const shelfSortOrder = ref('desc') // asc, desc
+
 // 切换视图
 const switchView = (view: string) => {
   currentView.value = view
@@ -491,6 +463,21 @@ const switchView = (view: string) => {
       email: userStore.email || '',
       password: ''
     }
+  }
+}
+
+// 书架搜索
+const handleShelfSearch = () => {
+  // 搜索逻辑会在filteredBorrows计算属性中处理
+}
+
+// 书架排序
+const handleShelfSort = (sortBy: string) => {
+  if (shelfSortBy.value === sortBy) {
+    shelfSortOrder.value = shelfSortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    shelfSortBy.value = sortBy
+    shelfSortOrder.value = 'desc'
   }
 }
 
@@ -548,17 +535,7 @@ const handleCategoryClick = (category: string) => {
 }
 
 // 获取颜色
-const getCoverGradient = (id: number) => {
-  const gradients = [
-    'linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%)',
-    'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
-    'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
-    'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-    'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-    'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
-  ];
-  return gradients[id % gradients.length];
-}
+// getCoverGradient 函数已从 utils/common.ts 导入
 
 
 
@@ -574,7 +551,10 @@ try {
         category: selectedCategory.value
       }
     })
-    bookList.value = res.data.records
+    // 按首字母排序
+    bookList.value = res.data.records.sort((a: any, b: any) => {
+      return a.title.localeCompare(b.title, 'zh-CN', { sensitivity: 'base' })
+    })
     total.value = res.data.total
   } catch (error) {
     console.error(error)
@@ -630,6 +610,14 @@ const handleBorrow = (book: any) => {
   })
 }
 
+// 处理从BookCard组件触发的借阅事件
+const handleBookCardBorrow = (bookId: string) => {
+  const book = bookList.value.find(b => b.id === bookId)
+  if (book) {
+    handleBorrow(book)
+  }
+}
+
 const handleReturn = (record: any) => {
   ElMessageBox.confirm(`确认归还《${record.bookTitle}》吗？`, '归还确认', {
     confirmButtonText: '确定归还',
@@ -646,20 +634,7 @@ const handleReturn = (record: any) => {
   })
 }
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString()
-}
-
-// 检查是否逾期
-const isOverdue = (borrowTime: string) => {
-  if (!borrowTime) return false
-  const borrowDate = new Date(borrowTime)
-  const now = new Date()
-  const diffTime = now.getTime() - borrowDate.getTime()
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-  return diffDays > 30 // 30天为借阅期限
-}
+// formatDate 和 isOverdue 函数已从 utils/common.ts 导入
 
 // 保存个人信息
 const saveProfile = async () => {
@@ -1089,94 +1064,7 @@ onUnmounted(() => {
   border-radius: 0 0 50% 50% / 0 0 30px 30px;
 }
 
-.nav-header {
-  background: transparent;
-  height: 80px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  backdrop-filter: blur(10px);
-  background: rgba(102, 126, 234, 0.95);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-}
-
-.nav-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 30px;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-size: 28px;
-  font-weight: 800;
-  color: #fff;
-  transition: all 0.3s ease;
-}
-
-.logo:hover {
-  transform: scale(1.02);
-}
-
-.logo-icon {
-  margin-right: 10px;
-  font-size: 32px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-}
-
-.logo-text {
-  background: linear-gradient(90deg, #fff 0%, #e0e7ff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 2px;
-}
-
-.login-btn {
-  background: rgba(255, 255, 255, 0.95);
-  color: #667eea;
-  border: none;
-  padding: 10px 28px;
-  border-radius: 25px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.login-btn:hover {
-  background: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.user-profile-trigger {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  padding: 6px 12px;
-  border-radius: 25px;
-  transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.user-profile-trigger:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.username {
-  color: #fff;
-  font-weight: 500;
-  font-size: 14px;
-}
+/* NavBar组件已处理导航栏样式 */
 
 .main-body {
   position: relative;
@@ -1377,102 +1265,7 @@ onUnmounted(() => {
   gap: 24px;
 }
 
-.book-card {
-  background: #fff;
-  border-radius: 16px;
-  overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  cursor: pointer;
-  border: none;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-}
-
-.book-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
-}
-
-.book-cover {
-  height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 56px;
-  font-weight: bold;
-  position: relative;
-  overflow: hidden;
-}
-
-.book-cover::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.1), transparent);
-}
-
-.book-info {
-  padding: 18px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.book-title {
-  font-size: 16px;
-  margin: 0 0 10px;
-  line-height: 1.5;
-  height: 48px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-weight: 600;
-  color: #333;
-}
-
-.book-meta {
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 12px;
-}
-
-.book-footer {
-  margin-top: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.borrow-btn {
-  padding: 8px 18px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.borrow-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.borrow-btn.disabled {
-  background: #ccc;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
+/* BookCard组件已处理图书卡片样式 */
 
 .pagination-container {
   display: flex;
@@ -3115,29 +2908,84 @@ onUnmounted(() => {
 }
 
 /* 图书详情弹窗 */
-.book-detail-dialog :deep(.el-dialog__body) {
-  padding: 20px 30px;
+.book-detail-dialog {
+  :deep(.el-dialog__header) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px 12px 0 0;
+    padding: 20px 30px;
+    
+    .el-dialog__title {
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .el-dialog__headerbtn {
+      .el-icon {
+        color: white;
+        font-size: 20px;
+      }
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
+  }
+  
+  :deep(.el-dialog__body) {
+    padding: 24px 30px;
+    background: #f9f9f9;
+  }
+  
+  :deep(.el-dialog__footer) {
+    padding: 20px 30px;
+    background: white;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .book-detail-content {
   .detail-header {
     display: flex;
-    gap: 24px;
-    margin-bottom: 20px;
+    gap: 28px;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
   }
 
   .detail-cover {
-    width: 120px;
-    height: 160px;
+    width: 130px;
+    height: 170px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: rgba(255,255,255,0.9);
-    font-size: 48px;
+    font-size: 52px;
     font-weight: bold;
     flex-shrink: 0;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
   }
 
   .detail-info {
@@ -3148,65 +2996,107 @@ onUnmounted(() => {
   }
 
   .detail-title {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     color: #333;
-    margin: 0 0 12px;
+    margin: 0 0 16px;
     line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .detail-meta {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-bottom: 20px;
   }
 
   .meta-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     color: #666;
     font-size: 14px;
+    transition: color 0.3s ease;
+    
+    &:hover {
+      color: #667eea;
+    }
+    
+    .el-icon {
+      font-size: 16px;
+    }
   }
 
   .detail-status {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 20px;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 25px;
     font-size: 14px;
-    font-weight: 500;
-    margin-bottom: 12px;
+    font-weight: 600;
+    margin-bottom: 16px;
     width: fit-content;
+    transition: all 0.3s ease;
+    
+    &::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
 
     &.status-available {
       background: #f6ffed;
       color: #52c41a;
       border: 1px solid #b7eb8f;
+      box-shadow: 0 2px 8px rgba(82, 196, 26, 0.15);
     }
 
     &.status-empty {
       background: #fff2f0;
       color: #ff4d4f;
       border: 1px solid #ffccc7;
+      box-shadow: 0 2px 8px rgba(255, 77, 79, 0.15);
     }
+  }
+  
+  .detail-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #d68910;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    width: fit-content;
+    box-shadow: 0 2px 8px rgba(214, 137, 16, 0.15);
   }
 }
 
 .detail-description {
-  padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
-
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  
   h4 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 16px;
     font-weight: 600;
     color: #333;
-    margin: 0 0 12px;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f0f0f0;
   }
 
   p {
@@ -3214,6 +3104,31 @@ onUnmounted(() => {
     line-height: 1.8;
     color: #666;
     margin: 0;
+    text-align: justify;
+  }
+}
+
+.dialog-button {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  
+  &.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+    }
+  }
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
 }
 

@@ -18,8 +18,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -34,10 +33,7 @@ public class SecurityConfig {
 
     private final JwtUtils jwtUtils;
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -48,7 +44,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/books/**").permitAll() // Allow public access to book list
-                .requestMatchers("/api/admin/**", "/api/users/**").hasRole("ADMIN") // Only admin can manage users and admin functions
+                .requestMatchers("/api/admin/**").hasRole("ADMIN") // Only admin can manage admin functions
+                .requestMatchers("/api/users/password").hasAnyRole("USER", "ADMIN") // Allow users to change their own password
+                .requestMatchers("/api/users").hasAnyRole("USER", "ADMIN") // Allow users to change their own email and phone
+                .requestMatchers("/api/users/**").hasRole("ADMIN") // Only admin can manage other user functions
                 .requestMatchers("/api/borrow/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
             )

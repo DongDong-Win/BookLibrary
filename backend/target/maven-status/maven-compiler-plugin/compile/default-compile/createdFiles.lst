@@ -16,7 +16,6 @@ com\library\service\impl\BookServiceImpl.class
 com\library\mapper\BorrowRecordMapper.class
 com\library\dto\LoginRequest.class
 com\library\config\SecurityConfig$JwtAuthenticationFilter.class
-com\library\config\PasswordEncoderConfig.class
 com\library\utils\JwtUtils.class
 com\library\controller\AuthController.class
 com\library\LibraryApplication.class

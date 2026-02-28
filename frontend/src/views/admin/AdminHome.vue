@@ -378,15 +378,15 @@
                   <el-table-column prop="username" label="借阅人" />
                   <el-table-column prop="bookTitle" label="书名" />
                   <el-table-column prop="borrowTime" label="借阅时间" width="180">
-                    <template #default="scope">{{ formatDate(scope.row.borrowTime) }}</template>
+                    <template #default="scope">{{ formatDate(scope.row.borrowTime, 'datetime') }}</template>
                   </el-table-column>
                   <el-table-column prop="returnTime" label="归还时间" width="180">
-                    <template #default="scope">{{ scope.row.returnTime ? formatDate(scope.row.returnTime) : '-' }}</template>
+                    <template #default="scope">{{ scope.row.returnTime ? formatDate(scope.row.returnTime, 'datetime') : '-' }}</template>
                   </el-table-column>
                   <el-table-column prop="status" label="状态" width="100">
                     <template #default="scope">
-                      <el-tag :type="scope.row.status === 1 ? 'success' : 'warning'" :class="{ 'overdue-tag': isOverdue(scope.row) }">
-                        {{ scope.row.status === 1 ? '已归还' : isOverdue(scope.row) ? '已逾期' : '借阅中' }}
+                      <el-tag :type="scope.row.status === 1 ? 'success' : 'warning'" :class="{ 'overdue-tag': scope.row.status === 0 && isOverdue(scope.row.borrowTime || scope.row.borrow_time) }">
+                        {{ scope.row.status === 1 ? '已归还' : (scope.row.status === 0 && isOverdue(scope.row.borrowTime || scope.row.borrow_time)) ? '已逾期' : '借阅中' }}
                       </el-tag>
                     </template>
                   </el-table-column>
@@ -528,7 +528,7 @@
                         <el-table-column prop="content" label="内容" />
                         <el-table-column prop="operator" label="操作人" width="120" />
                         <el-table-column prop="createTime" label="时间" width="180">
-                          <template #default="scope">{{ formatDate(scope.row.createTime) }}</template>
+                          <template #default="scope">{{ formatDate(scope.row.createTime, 'datetime') }}</template>
                         </el-table-column>
                       </el-table>
                       <div class="pagination-wrapper">
@@ -564,7 +564,7 @@
                         <el-table :data="backupHistory" border class="modern-table" style="margin-top: 20px;">
                           <el-table-column prop="id" label="ID" width="80" />
                           <el-table-column prop="backupTime" label="备份时间" width="180">
-                            <template #default="scope">{{ formatDate(scope.row.backupTime) }}</template>
+                            <template #default="scope">{{ formatDate(scope.row.backupTime, 'datetime') }}</template>
                           </el-table-column>
                           <el-table-column prop="fileSize" label="文件大小" width="100" />
                           <el-table-column prop="status" label="状态" width="100">
@@ -701,6 +701,7 @@ import { ref, reactive, onMounted, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
 import request from '../../utils/request'
+import { formatDate, isOverdue } from '../../utils/common'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowDown, SwitchButton, Plus, Edit, Delete, Search, UserFilled, Collection, User, DocumentChecked, Setting, DataAnalysis, Book, Users, List, Bell, InfoFilled, WarningFilled, SuccessFilled, Calendar, Filter, Refresh, Clock, Key, Download, Upload, Check } from '@element-plus/icons-vue'
 import { BOOK_CATEGORIES } from '../../constants/categories'
@@ -1642,23 +1643,7 @@ const forceReturn = async (record: any) => {
   })
 }
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return ''
-  try {
-    const date = new Date(dateStr)
-    if (isNaN(date.getTime())) return dateStr
-    return date.toLocaleString('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  } catch (error) {
-    console.error('日期格式化错误:', error)
-    return dateStr
-  }
-}
+// formatDate 函数已从 utils/common.ts 导入，使用时可传入 'datetime' 参数以获得包含时间的格式
 
 // Record statistics computed properties
 const totalRecords = computed(() => {
@@ -1674,19 +1659,14 @@ const returnedCount = computed(() => {
 })
 
 const overdueCount = computed(() => {
-  return recordList.value.filter(record => record.status === 0 && isOverdue(record)).length
+  return recordList.value.filter(record => {
+    if (record.status === 1) return false
+    const borrowTimeStr = record.borrowTime || record.borrow_time
+    return isOverdue(borrowTimeStr)
+  }).length
 })
 
-const isOverdue = (record: any) => {
-  if (record.status === 1) return false
-  const borrowTimeStr = record.borrowTime || record.borrow_time
-  if (!borrowTimeStr) return false
-  const borrowDate = new Date(borrowTimeStr)
-  const now = new Date()
-  const daysDiff = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
-  console.log('isOverdue check:', record.bookTitle, 'borrowTime:', borrowTimeStr, 'daysDiff:', daysDiff)
-  return daysDiff > 30
-}
+// isOverdue 函数已从 utils/common.ts 导入
 
 const handleRecordPageChange = (page: number) => {
   recordPage.value = page

@@ -29,63 +29,109 @@
         </div>
         <!-- 头部结束 -->
          <!-- 选项卡开始 -->
-        <div class="profile-tabs">
-          <div class="tab-item" :class="{ active: activeProfileTab === 'borrow' }" @click="activeProfileTab = 'borrow'">我的借阅</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'stats' }" @click="activeProfileTab = 'stats'">阅读统计</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'info' }" @click="activeProfileTab = 'info'">个人信息</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'security' }" @click="activeProfileTab = 'security'">账号安全</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'privacy' }" @click="activeProfileTab = 'privacy'">隐私设置</div>
-          <div class="tab-item" :class="{ active: activeProfileTab === 'preferences' }" @click="activeProfileTab = 'preferences'">阅读偏好</div>
-        </div>
+        <Tabs :tabs="tabs" :activeTab="activeProfileTab" @tabChange="handleTabChange" />
         <!-- 选项卡结束 -->
         <!-- 1.我的借阅 -->
         <div v-if="activeProfileTab === 'borrow'" class="shelf-section">
           <div class="section-header">
             <h2 class="section-title">我的书架</h2>
-            <el-select v-model="borrowFilter" class="filter-select" placeholder="筛选状态">
-              <el-option label="全部" value="all"></el-option>
-              <el-option label="借阅中" value="borrowing"></el-option>
-              <el-option label="已归还" value="returned"></el-option>
-            </el-select>
+            <div class="header-actions">
+              <div class="search-container" style="margin-right: 16px; width: 200px;">
+                <el-input 
+                  v-model="shelfSearchKeyword" 
+                  placeholder="搜索书名..." 
+                  class="shelf-search-input"
+                  @keyup.enter="handleShelfSearch"
+                  @input="handleShelfSearch"
+                >
+                  <template #prefix>
+                    <el-icon><Search /></el-icon>
+                  </template>
+                </el-input>
+              </div>
+              <el-select v-model="borrowFilter" class="filter-select" placeholder="筛选状态">
+                <el-option label="全部" value="all"></el-option>
+                <el-option label="借阅中" value="borrowing"></el-option>
+                <el-option label="已逾期" value="overdue"></el-option>
+                <el-option label="已归还" value="returned"></el-option>
+              </el-select>
+            </div>
+          </div>
+          
+          <div class="shelf-toolbar">
+            <div class="sort-options">
+              <span class="sort-label">排序方式：</span>
+              <el-button 
+                type="text" 
+                :class="{ active: shelfSortBy === 'borrowTime' }"
+                @click="handleShelfSort('borrowTime')"
+              >
+                借阅时间
+                <el-icon v-if="shelfSortBy === 'borrowTime'">
+                  <ArrowDown v-if="shelfSortOrder === 'desc'" />
+                  <ArrowUp v-else />
+                </el-icon>
+              </el-button>
+              <el-button 
+                type="text" 
+                :class="{ active: shelfSortBy === 'title' }"
+                @click="handleShelfSort('title')"
+              >
+                书名
+                <el-icon v-if="shelfSortBy === 'title'">
+                  <ArrowDown v-if="shelfSortOrder === 'desc'" />
+                  <ArrowUp v-else />
+                </el-icon>
+              </el-button>
+            </div>
           </div>
           
           <el-empty v-if="filteredBorrows.length === 0" description="您还没有借阅记录哦" />
           
-          <div v-else class="shelf-grid">
-             <div v-for="record in filteredBorrows" :key="record.id" class="shelf-card">
-                <div class="shelf-status-bar" :class="{ returned: record.status === 1, overdue: record.status === 0 && isOverdue(record.borrow_time) }">
-                  <span class="status-text">
-                    <template v-if="record.status === 1">已归还</template>
-                    <template v-else-if="isOverdue(record.borrow_time)">逾期</template>
-                    <template v-else>借阅中</template>
-                  </span>
-                  <div class="shelf-status-indicator"></div>
-                </div>
-                <div class="shelf-card-body">
-                  <div class="shelf-book-cover" :style="{ background: getCoverGradient(record.bookId) }">
-                    <span class="shelf-book-cover-text">{{ record.bookTitle.charAt(0) }}</span>
-                  </div>
-                  <div class="shelf-book-info">
-                    <div class="shelf-book-title">{{ record.bookTitle }}</div>
-                    <div class="shelf-book-meta">
-                      <div class="shelf-book-time">借阅日期：{{ formatDate(record.borrow_time) }}</div>
-                      <div class="shelf-book-time">归还日期：{{ record.return_time ? formatDate(record.return_time) : '未归还' }}</div>
+          <div v-else class="shelf-table">
+            <el-table :data="filteredBorrows" style="width: 100%" border stripe>
+              <el-table-column prop="bookTitle" label="书名" min-width="180">
+                <template #default="scope">
+                  <div class="book-info">
+                    <div class="book-cover-small" :style="{ background: getCoverGradient(scope.row.id) }">
+                      <span class="book-cover-text">{{ scope.row.bookTitle.charAt(0) }}</span>
                     </div>
+                    <span class="book-title">{{ scope.row.bookTitle }}</span>
                   </div>
-                </div>
-                <div class="shelf-card-footer">
-                   <el-button 
-                    v-if="record.status === 0" 
+                </template>
+              </el-table-column>
+              <el-table-column label="借阅日期" min-width="120">
+                <template #default="scope">
+                  {{ formatDate(scope.row.borrow_time || scope.row.borrowTime) }}
+                </template>
+              </el-table-column>
+              <el-table-column label="归还日期" min-width="120">
+                <template #default="scope">
+                  <span :class="{ overdue: scope.row.status === 0 && isOverdue(scope.row.borrow_time || scope.row.borrowTime) }">
+                    {{ scope.row.return_time || scope.row.returnTime ? formatDate(scope.row.return_time || scope.row.returnTime) : '未归还' }}
+                  </span>
+                </template>
+              </el-table-column>
+              <el-table-column label="状态" min-width="100">
+                <template #default="scope">
+                  <el-tag :type="scope.row.status === 0 ? (isOverdue(scope.row.borrow_time || scope.row.borrowTime) ? 'danger' : 'warning') : 'success'">
+                    {{ scope.row.status === 0 ? (isOverdue(scope.row.borrow_time || scope.row.borrowTime) ? '已逾期' : '借阅中') : '已归还' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" min-width="80" fixed="right">
+                <template #default="scope">
+                  <el-button 
                     type="primary" 
-                    plain 
-                    class="return-btn-full"
-                    @click="handleReturn(record)"
+                    size="small" 
+                    @click="handleReturn(scope.row)"
+                    :disabled="scope.row.status === 1"
                   >
-                    归还图书
+                    归还
                   </el-button>
-                  <el-button v-else disabled class="return-btn-full">已完成</el-button>
-                </div>
-             </div>
+                </template>
+              </el-table-column>
+            </el-table>
           </div>
         </div>
 
@@ -564,10 +610,13 @@ import { ref, onMounted, computed, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../../stores/user'
 import request from '../../utils/request'
+import { formatDate, isOverdue, getCoverGradient } from '../../utils/common'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Reading, User, Setting, SwitchButton, ArrowDown, CircleCheck, CircleClose, OfficeBuilding, Collection, Document, InfoFilled, Coin, Clock, ChatDotRound, Trophy, Lock, Message, Monitor, Notebook, View, CirclePlus, WarningFilled, CheckCircle } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import { CATEGORIES_WITH_ALL } from '../../constants/categories'
+import Tabs from '../../components/Tabs.vue'
+import BorrowCard from '../../components/BorrowCard.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -600,6 +649,26 @@ const profileForm = ref({
   email: '',
   password: ''
 })
+
+// 书架搜索和排序
+const shelfSearchKeyword = ref('')
+const shelfSortBy = ref('borrowTime') // borrowTime, title
+const shelfSortOrder = ref('desc') // asc, desc
+
+// 标签页配置
+const tabs = [
+  { label: '我的借阅', value: 'borrow' },
+  { label: '阅读统计', value: 'stats' },
+  { label: '个人信息', value: 'info' },
+  { label: '账号安全', value: 'security' },
+  { label: '隐私设置', value: 'privacy' },
+  { label: '阅读偏好', value: 'preferences' }
+]
+
+// 处理标签页切换
+const handleTabChange = (value: string) => {
+  activeProfileTab.value = value
+}
 
 
 
@@ -755,18 +824,41 @@ const filteredBorrows = computed(() => {
   if (borrowFilter.value === 'all') {
     filtered = myBorrows.value
   } else if (borrowFilter.value === 'borrowing') {
-    filtered = myBorrows.value.filter(record => record.status === 0)
+    filtered = myBorrows.value.filter(record => record.status === 0 && !isOverdue(record.borrow_time || record.borrowTime))
+  } else if (borrowFilter.value === 'overdue') {
+    filtered = myBorrows.value.filter(record => record.status === 0 && isOverdue(record.borrow_time || record.borrowTime))
   } else if (borrowFilter.value === 'returned') {
     filtered = myBorrows.value.filter(record => record.status === 1)
   } else {
     filtered = myBorrows.value
   }
   
+  // 应用搜索
+  if (shelfSearchKeyword.value) {
+    const keyword = shelfSearchKeyword.value.toLowerCase()
+    filtered = filtered.filter(record => 
+      record.bookTitle.toLowerCase().includes(keyword)
+    )
+  }
+  
+  // 应用排序
   return filtered.sort((a, b) => {
+    // 首先按状态排序，借阅中（0）排在前面，已归还（1）排在后面
     if (a.status !== b.status) {
       return a.status - b.status
     }
-    return new Date(b.borrow_time || b.borrowTime).getTime() - new Date(a.borrow_time || a.borrowTime).getTime()
+    
+    // 然后按指定字段排序
+    if (shelfSortBy.value === 'borrowTime') {
+      const timeA = new Date(a.borrow_time || a.borrowTime).getTime()
+      const timeB = new Date(b.borrow_time || b.borrowTime).getTime()
+      return shelfSortOrder.value === 'asc' ? timeA - timeB : timeB - timeA
+    } else if (shelfSortBy.value === 'title') {
+      const titleCompare = a.bookTitle.localeCompare(b.bookTitle, 'zh-CN', { sensitivity: 'base' })
+      return shelfSortOrder.value === 'asc' ? titleCompare : -titleCompare
+    }
+    
+    return 0
   })
 })
 
@@ -801,6 +893,21 @@ const borrowRank = computed(() => {
 // 图书分类
 import { CATEGORIES_WITH_ALL } from '../../constants/categories'
 const categories = ref(CATEGORIES_WITH_ALL)
+
+// 书架搜索
+const handleShelfSearch = () => {
+  // 搜索逻辑会在filteredBorrows计算属性中处理
+}
+
+// 书架排序
+const handleShelfSort = (sortBy: string) => {
+  if (shelfSortBy.value === sortBy) {
+    shelfSortOrder.value = shelfSortOrder.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    shelfSortBy.value = sortBy
+    shelfSortOrder.value = 'desc'
+  }
+}
 
 // 切换视图
 const switchView = (view: string) => {
@@ -873,24 +980,7 @@ const handleCategoryClick = (category: string) => {
   fetchBooks()
 }
 
-// 获取颜色
-const getCoverGradient = (id: number) => {
-  const gradients = [
-    'linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%)',
-    'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
-    'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
-    'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-    'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-    'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-    'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    'linear-gradient(135deg, #fad0c4 0%, #ffd1ff 100%)',
-    'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
-    'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)',
-    'linear-gradient(135deg, #fccb90 0%, #d57eeb 100%)',
-    'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)'
-  ];
-  return gradients[id % gradients.length];
-}
+// 获取颜色函数已移至下方，支持更灵活的参数类型
 
 
 const fetchBooks = async () => {
@@ -978,20 +1068,7 @@ const handleReturn = (record: any) => {
   })
 }
 
-const isOverdue = (borrowTime: string | undefined | null) => {
-  if (!borrowTime) return false
-  const borrowDate = new Date(borrowTime)
-  const now = new Date()
-  const diffDays = Math.floor((now.getTime() - borrowDate.getTime()) / (1000 * 60 * 60 * 24))
-  console.log('isOverdue check - borrowTime:', borrowTime, 'diffDays:', diffDays, 'isOverdue:', diffDays > 30)
-  return diffDays > 30
-}
-
-const formatDate = (date: string | undefined | null) => {
-  if (!date || date === '未归还') return date || '未知'
-  const d = new Date(date)
-  return d.toLocaleDateString()
-}
+// isOverdue、formatDate 和 getCoverGradient 函数已从 utils/common.ts 导入
 
 
 
@@ -1639,110 +1716,9 @@ onUnmounted(() => {
   box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
 }
 
-.profile-view .profile-tabs {
-  display: flex !important;
-  background: #fff !important;
-  border-radius: 20px !important;
-  padding: 8px !important;
-  margin: 25px 0 !important;
-  box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08) !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  position: relative;
-  z-index: 1;
-}
+/* Tabs组件已处理标签页样式 */
 
-.profile-view .profile-tabs::-webkit-scrollbar {
-  display: none !important;
-}
-
-.profile-view .profile-tabs .tab-item {
-  flex: 1 !important;
-  min-width: 100px !important;
-  text-align: center !important;
-  padding: 14px 24px !important;
-  border-radius: 14px !important;
-  cursor: pointer !important;
-  font-weight: 500 !important;
-  color: #666 !important;
-  position: relative !important;
-  overflow: hidden !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-}
-
-.profile-view .profile-tabs .tab-item:hover {
-  background: rgba(102, 126, 234, 0.08) !important;
-  color: #333 !important;
-}
-
-.profile-view .profile-tabs .tab-item.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  color: #fff !important;
-}
-
-.shelf-section {
-  background: #fff;
-  border-radius: 20px;
-  padding: 30px;
-  box-shadow: 0 2px 15px rgba(102, 126, 234, 0.08);
-  position: relative;
-  z-index: 1;
-}
-
-.profile-view .shelf-section .shelf-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
-  gap: 24px !important;
-  margin-top: 25px !important;
-}
-
-.profile-view .shelf-section .shelf-card {
-  background: #fff !important;
-  border-radius: 16px !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
-  overflow: hidden !important;
-  border: 1px solid #eee !important;
-  margin: 0 !important;
-}
-
-.profile-view .shelf-section .shelf-card:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.1) !important;
-}
-
-.profile-view .shelf-section .shelf-card .shelf-status-bar {
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  padding: 12px 18px !important;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-  color: #fff !important;
-  margin: 0 !important;
-}
-
-.profile-view .shelf-section .shelf-card .shelf-status-bar.returned {
-  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%) !important;
-}
-
-.profile-view .shelf-section .shelf-card .shelf-status-bar.overdue {
-  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%) !important;
-}
-
-.profile-view .shelf-section .shelf-card .status-text {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  margin: 0 !important;
-}
-
-.profile-view .shelf-section .shelf-card .shelf-status-indicator {
-  width: 12px !important;
-  height: 12px !important;
-  border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.8) !important;
-}
+/* BorrowCard组件已处理借阅记录卡片样式 */
 
 .profile-view .stats-section .chart-card {
   margin-bottom: 30px !important;
@@ -2488,6 +2464,130 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* 书架搜索和排序样式 */
+.shelf-section .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.shelf-search-input {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease !important;
+}
+
+.shelf-search-input:focus {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+}
+
+.filter-select {
+  min-width: 120px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 书架工具栏样式 */
+.shelf-toolbar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 20px !important;
+  padding: 12px 16px !important;
+  background-color: #f9f9f9 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.sort-options {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.sort-label {
+  font-size: 14px !important;
+  color: #666 !important;
+  font-weight: 500 !important;
+}
+
+.sort-options .el-button {
+  font-size: 14px !important;
+  color: #666 !important;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+  transition: all 0.3s ease !important;
+}
+
+.sort-options .el-button:hover {
+  color: #409EFF !important;
+  background-color: rgba(64, 158, 255, 0.1) !important;
+}
+
+.sort-options .el-button.active {
+  color: #409EFF !important;
+  font-weight: 600 !important;
+}
+
+/* 书架表格样式 */
+.shelf-table {
+  margin-top: 20px !important;
+  padding-bottom: 40px !important;
+}
+
+.shelf-table .el-table {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1) !important;
+  overflow: hidden !important;
+}
+
+.shelf-table .el-table__header-wrapper th {
+  background-color: #f9f9f9 !important;
+  font-weight: 600 !important;
+  color: #333 !important;
+}
+
+.shelf-table .el-table__body-wrapper tr:hover {
+  background-color: #f5f7fa !important;
+}
+
+/* 书籍信息样式 */
+.book-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.book-cover-small {
+  width: 32px !important;
+  height: 40px !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: white !important;
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.book-title {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #333 !important;
+  line-height: 1.4 !important;
+  max-width: 120px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* 逾期样式 */
+.overdue {
+  color: #F56C6C !important;
+  font-weight: 500 !important;
 }
 
 .privacy-item {

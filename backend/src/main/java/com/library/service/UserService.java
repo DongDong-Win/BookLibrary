@@ -21,4 +21,6 @@ public interface UserService extends IService<User> {
     void changeStatus(Long id, Integer status);
 
     void resetPassword(Long id);
+
+    void changePassword(Long userId, String oldPassword, String newPassword);
 }

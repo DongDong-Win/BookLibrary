@@ -38,6 +38,7 @@ public class AuthController {
         data.put("email", user.getEmail());
         data.put("phone", user.getPhone());
         data.put("registerTime", user.getCreateTime());
+        data.put("userId", user.getId());
         return Result.success(data);
     }
     //注册接口

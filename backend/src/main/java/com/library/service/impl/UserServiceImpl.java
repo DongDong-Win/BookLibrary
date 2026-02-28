@@ -10,6 +10,7 @@ import com.library.entity.User;
 import com.library.mapper.UserMapper;
 import com.library.service.UserService;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -25,7 +26,17 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public User login(String username, String password) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<User>().eq("username", username);
-        return userMapper.selectOne(queryWrapper);
+        User user = userMapper.selectOne(queryWrapper);
+        
+        if (user == null) {
+            throw new IllegalArgumentException("用户名或密码错误");
+        }
+        
+        if (!password.equals(user.getPassword())) {
+            throw new IllegalArgumentException("用户名或密码错误");
+        }
+        
+        return user;
     }
 
     @Override
@@ -121,6 +132,24 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User user = new User();
         user.setId(id);
         user.setPassword("123456");
+        userMapper.updateById(user);
+    }
+
+    @Override
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        // 查询用户
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("用户不存在");
+        }
+
+        // 验证旧密码
+        if (!oldPassword.equals(user.getPassword())) {
+            throw new IllegalArgumentException("旧密码错误");
+        }
+
+        // 更新新密码
+        user.setPassword(newPassword);
         userMapper.updateById(user);
     }
 }
