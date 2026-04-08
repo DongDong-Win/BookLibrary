@@ -19,6 +19,8 @@
 - **Element Plus** - 现代化UI组件库
 - **ECharts** - 数据可视化图表库
 - **Axios** - 基于Promise的HTTP客户端
+- **Pinia** - Vue 3官方状态管理库
+- **Vue Router** - Vue官方路由库
 
 ## 项目结构
 
@@ -122,6 +124,7 @@ library-system/
   - 借阅统计
   - 阅读偏好设置
   - 通知中心
+  - 账号设置（修改密码、邮箱、手机号）
 
 ### 4.3 管理员功能
 - **仪表盘**：
@@ -158,7 +161,7 @@ library-system/
 - **加载状态**：数据加载过程中显示加载动画
 
 ### 5.3 安全特性
-- **密码加密**：用户密码安全加密存储
+- **密码验证**：用户密码明文存储和验证
 - **角色权限**：基于角色的访问控制
 - **API保护**：敏感接口需要认证和授权
 - **防SQL注入**：使用MyBatis-Plus参数化查询
@@ -174,9 +177,12 @@ library-system/
 
 ### 6.2 用户相关接口
 - `POST /api/auth/login` - 用户登录
+- `POST /api/auth/register` - 用户注册
 - `GET /api/users` - 获取用户列表（管理员）
-- `PUT /api/users/status` - 禁用/启用用户
-- `PUT /api/users/password` - 重置用户密码
+- `PUT /api/users` - 更新用户信息（修改邮箱、手机号）
+- `PUT /api/users/password` - 修改用户密码
+- `PUT /api/users/{id}/status` - 禁用/启用用户
+- `PUT /api/users/{id}/reset-password` - 重置用户密码
 
 ### 6.3 借阅相关接口
 - `POST /api/borrow` - 借阅图书
@@ -272,6 +278,12 @@ library-system/
 - 改进用户体验和界面设计
 - 修复已知bug
 
+### v1.2.0
+- 添加用户邮箱字段
+- 完善账号设置功能
+- 优化登录和注册流程
+- 修复安全相关问题
+
 ## 12. 贡献指南
 
 1. Fork 项目
@@ -287,4 +299,4 @@ library-system/
 ---
 
 **项目维护**：library-system开发团队
-**最后更新**：2026-01-28
+**最后更新**：2026-04-08
